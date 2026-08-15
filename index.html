@@ -197,7 +197,8 @@ details[open] .chevron:after{transform:rotate(45deg)}
 .skin .caption{padding:10px 12px}.skin .caption b{font-size:12px;display:block}.skin .caption span,.skin .caption a{font-size:9px;color:var(--muted)}
 .mutedbox{background:var(--surface);border-radius:6px;padding:10px 12px;font-size:10px;color:var(--muted);margin-top:10px}
 .drawer a.official{display:inline-block;margin-top:14px;font-size:10px;text-decoration:none;color:var(--ow-orange-strong)}
-.footer{margin-top:34px;font-size:9px;color:var(--faint);border-top:1px solid var(--line);padding-top:14px}
+.footer{margin-top:34px;font-size:9px;color:var(--faint);border-top:1px solid var(--line);padding-top:14px;line-height:1.7}
+.footer span{display:block}.footer a{color:var(--muted);text-decoration:none}.footer a:hover{color:var(--text);text-decoration:underline}
 @media(max-width:900px){
   .summary{grid-template-columns:repeat(2,1fr)}
   .cell{min-height:104px}
@@ -286,9 +287,11 @@ details[open] .chevron:after{transform:rotate(45deg)}
     <div class="rewardtable" id="rewardTable"></div>
   </details>
 
-  <div class="footer">
-    Developed by Soaru
-  </div>
+  <footer class="footer">
+    <span>Developed by Soaru</span>
+    <span>이미지 출처: <a href="https://overwatch.nexon.com/" target="_blank" rel="noopener noreferrer">Nexon Overwatch</a> · <a href="https://overwatch.fandom.com/wiki/Overwatch_Wiki" target="_blank" rel="noopener noreferrer">Overwatch Wiki</a> · <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></span>
+    <span>Overwatch 및 관련 자산의 권리는 Blizzard Entertainment에 있습니다.</span>
+  </footer>
 </div>
 
 <div id="drawerBg" class="drawer-bg"></div>
@@ -304,12 +307,12 @@ details[open] .chevron:after{transform:rotate(45deg)}
 <script>
 const EVENT_START="2026-08-12", EVENT_END="2026-09-15";
 const REWARDS=[null, {"name": "스프레이 · 유나 (D.Mon)", "wp": 10, "type": "spray"}, {"name": "전리품 상자 ×3", "wp": 20, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 30, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 40, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 50, "type": "loot"}, {"name": "무기 장식품 · 비스트의 검", "wp": 60, "type": "charm"}, {"name": "특급 전리품 상자 ×2", "wp": 70, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 90, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 110, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 130, "type": "epic"}, {"name": "크레딧 250", "wp": 150, "type": "credits"}, {"name": "플레이어 아이콘 · 물어와!", "wp": 150, "type": "playericon"}, {"name": "배틀 패스 1단계", "wp": 190, "type": "battlepass"}, {"name": "전설 전리품 상자 ×1", "wp": 210, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 240, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 270, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 300, "type": "legendary"}, {"name": "스킨 · 태극기 (D.Va)", "wp": 330, "type": "skin"}, {"name": "프로필 카드 · 비스트 출격!", "wp": 360, "type": "namecard"}, {"name": "신화 프리즘 ×5", "wp": 390, "type": "prism"}, {"name": "신화 프리즘 ×15", "wp": 420, "type": "prism"}];
-const WEEKENDS=[{"id": "w1", "name": "1주차 PC방 이벤트", "dates": ["2026-08-29", "2026-08-30"], "skin": "알로하 포르드페 · 마우가", "skinImage": "./assets/images/mauga-aloha-fordfe.png", "epic": 3, "legendary": 3, "prisms": 30}, {"id": "w2", "name": "2주차 PC방 이벤트", "dates": ["2026-09-05", "2026-09-06"], "skin": "어반 호퍼 · 루시우", "skinImage": "./assets/images/lucio-urban-hopper.png", "epic": 3, "legendary": 3, "prisms": 30}, {"id": "w3", "name": "3주차 PC방 이벤트", "dates": ["2026-09-12", "2026-09-13"], "skin": "심연 방랑자 · 벤처", "skinImage": "./assets/images/venture-voidwalker-white.png", "skinThumbnailImage": "./assets/images/venture-voidwalker-white-face.png", "skinImageClass": "skin-portrait", "epic": 5, "legendary": 5, "prisms": 50}];
+const WEEKENDS=[{"id": "w1", "name": "1주차 PC방 이벤트", "dates": ["2026-08-29", "2026-08-30"], "skin": "알로하 포르드페 · 마우가", "skinImage": "./assets/skins/mauga-aloha-fordfe.png", "epic": 3, "legendary": 3, "prisms": 30}, {"id": "w2", "name": "2주차 PC방 이벤트", "dates": ["2026-09-05", "2026-09-06"], "skin": "어반 호퍼 · 루시우", "skinImage": "./assets/skins/lucio-urban-hopper.png", "epic": 3, "legendary": 3, "prisms": 30}, {"id": "w3", "name": "3주차 PC방 이벤트", "dates": ["2026-09-12", "2026-09-13"], "skin": "심연 방랑자 · 벤처", "skinImage": "./assets/skins/venture-voidwalker-white.png", "skinThumbnailImage": "./assets/skins/venture-voidwalker-white-face.png", "skinImageClass": "skin-portrait", "epic": 5, "legendary": 5, "prisms": 50}];
 const WEEKEND_SKIN_THUMBNAILS=Object.freeze({
-  w1:"./assets/images/mauga-aloha-fordfe-face.png",
-  w2:"./assets/images/lucio-urban-hopper-face.png"
+  w1:"./assets/skins/mauga-aloha-fordfe-face.png",
+  w2:"./assets/skins/lucio-urban-hopper-face.png"
 });
-const ICONS={"loot": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Loot_Box_OW2.png", "epic": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Epic_Loot_Box.png", "legendary": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Legendary_Loot_Box.png", "credits": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Credits.svg", "battlepass": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Battle_Pass_Icon.png", "prism": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Mythic_Prism.png", "playericon": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Overwatch_Dark_player_icon.webp", "spray": "./assets/images/reward-spray-yuna-dmon.svg", "charm": "./assets/images/reward-charm-beast-sword.svg", "skin": "./assets/images/dva-taegeukgi-face.png", "namecard": "./assets/images/reward-namecard-beast-sortie.svg"};
+const ICONS={"loot":"./assets/icons/loot-box.svg","epic":"./assets/icons/epic-loot-box.svg","legendary":"./assets/icons/legendary-loot-box.svg","credits":"./assets/icons/credits.svg","battlepass":"./assets/icons/battle-pass.svg","prism":"./assets/icons/mythic-prism.svg","playericon":"./assets/icons/player-icon.svg","spray":"./assets/icons/reward-spray-yuna-dmon.svg","charm":"./assets/icons/reward-charm-beast-sword.svg","skin":"./assets/icons/dva-taegeukgi-face.png","namecard":"./assets/icons/reward-namecard-beast-sortie.svg"};
 const SOURCE={dva:"https://overwatch.nexon.com/news/event/708/%EC%88%98%EC%A0%95-%EB%9F%B0%EC%B9%AD-%EA%B8%B0%EB%85%90-d-va%EC%99%80-%ED%95%A8%EA%BB%98-%EC%98%A4%ED%94%88-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%8B%9C%EC%9E%91-%EC%9D%B4%EB%B2%A4%ED%8A%B8-3%EC%A2%85-%EC%95%88%2525252525EB",pc:"https://overwatch.nexon.com/news/event/804/%EC%A3%BC%EB%A7%90-pc%EB%B0%A9-%EC%98%A4%EB%A9%B4-%EB%84%A5%EC%8A%A8%EC%9D%B4-%EC%8F%9C%EB%8B%A4-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%95%88%EB%82%B4",xbox:"https://www.xbox.com/ko-KR/games/store/100/9PC7VFGX7QB7"};
 
 const AppConfig=Object.freeze({
