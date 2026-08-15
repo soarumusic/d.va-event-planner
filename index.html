@@ -817,11 +817,12 @@ class PlannerView{
   }
 
   calendarAttendanceMarkup(reward){
-    const icon=reward.iconUrl
-      ?`<img src="${Html.escape(reward.iconUrl)}" alt="${Html.escape(reward.name)} 아이콘" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true" onerror="this.style.display='none'">`
+    const hasIcon=Boolean(reward.iconUrl);
+    const icon=hasIcon
+      ?`<img src="${Html.escape(reward.iconUrl)}" alt="${Html.escape(reward.name)} 아이콘" onerror="this.style.display='none';this.previousElementSibling.hidden=false">`
       :"";
     return `<span class="attendance-stamp" aria-label="출석 완료">✓</span>
-      <div class="attendance-reward"><span class="calendar-reward-icon"><span class="fallback">${Html.escape(reward.fallback)}</span>${icon}</span></div>
+      <div class="attendance-reward"><span class="calendar-reward-icon"><span class="fallback"${hasIcon?" hidden":""}>${Html.escape(reward.fallback)}</span>${icon}</span></div>
       <div class="calendar-reward-name">${Html.escape(reward.name)}</div>`;
   }
 
@@ -830,7 +831,7 @@ class PlannerView{
     for(const row of rows){
       const element=Dom.make("div","rewardrow");
       element.innerHTML=`<div>${row.round}회</div>
-        <div class="icon"><div class="reward-icon"><span class="fallback">${Html.escape(row.fallback)}</span>${row.iconUrl?`<img src="${Html.escape(row.iconUrl)}" alt="${Html.escape(row.item.name)} 아이콘" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true" onerror="this.style.display='none'">`:""}</div></div>
+        <div class="icon"><div class="reward-icon"><span class="fallback"${row.iconUrl?" hidden":""}>${Html.escape(row.fallback)}</span>${row.iconUrl?`<img src="${Html.escape(row.iconUrl)}" alt="${Html.escape(row.item.name)} 아이콘" onerror="this.style.display='none';this.previousElementSibling.hidden=false">`:""}</div></div>
         <div>${Html.escape(row.item.name)}</div><div class="wp">${row.item.wp}</div><div class="pcwp">+${row.item.wp} WP</div>`;
       this.elements.rewardTable.appendChild(element);
     }
@@ -961,12 +962,12 @@ class PlannerView{
 
   rewardIconMarkup(reward){
     if(reward.imageUrl){
-      return `<span class="mini-reward-icon skin-thumb"><span class="fallback">SKIN</span><img src="${Html.escape(reward.imageUrl)}" alt="${Html.escape(reward.itemName)}" onerror="this.style.display='none'"></span>`;
+      return `<span class="mini-reward-icon skin-thumb"><span class="fallback" hidden>SKIN</span><img src="${Html.escape(reward.imageUrl)}" alt="${Html.escape(reward.itemName)}" onerror="this.style.display='none';this.previousElementSibling.hidden=false"></span>`;
     }
 
     const url=AppConfig.icons[reward.type]||"";
     const fallback=AppConfig.fallbackLabels[reward.type]||"ITEM";
-    return `<span class="mini-reward-icon"><span class="fallback">${Html.escape(fallback)}</span>${url?`<img src="${Html.escape(url)}" alt="${Html.escape(reward.itemName)}" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true" onerror="this.style.display='none'">`:""}</span>`;
+    return `<span class="mini-reward-icon"><span class="fallback"${url?" hidden":""}>${Html.escape(fallback)}</span>${url?`<img src="${Html.escape(url)}" alt="${Html.escape(reward.itemName)}" onerror="this.style.display='none';this.previousElementSibling.hidden=false">`:""}</span>`;
   }
 
   linkMarkup(link){
