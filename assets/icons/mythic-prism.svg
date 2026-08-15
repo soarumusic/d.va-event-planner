@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mythic prism">
-  <path fill="#0f766e" d="m32 5 23 18-8 31H17L9 23z"/>
-  <path fill="#22d3ee" d="m32 5 23 18-23 13L9 23z"/>
-  <path fill="#67e8f9" d="m32 5 8 18-8 13-8-13z"/>
-  <path fill="#14b8a6" d="m9 23 23 13v18H17z"/>
-  <path fill="#2dd4bf" d="m55 23-23 13v18h15z"/>
-</svg>
