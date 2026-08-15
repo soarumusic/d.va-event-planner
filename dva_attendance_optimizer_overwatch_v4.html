@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>출석 이벤트 플래너</title>
+<style>
+:root{
+  --ow-orange:#f06414;
+  --ow-orange-soft:rgba(240,100,20,.14);
+  --ow-orange-strong:#ff7b2c;
+  --pc-event-bg:rgba(240,100,20,.075);
+  --weekend-red:#d95461;
+  --radius:10px;
+  --radius-sm:7px;
+}
+:root{
+  --bg:#0f1113;
+  --bg-2:#15181b;
+  --surface:#191c1f;
+  --surface-2:#202428;
+  --surface-3:#272b30;
+  --text:#f3f4f5;
+  --muted:#a3a8ae;
+  --faint:#71767c;
+  --line:#2a2e32;
+  --tile:#181b1e;
+  --tile-hover:#202428;
+  --input:#111315;
+  --green:#78d6a3;
+  --green-bg:rgba(61,160,105,.14);
+  --blue:#80c4e8;
+  --blue-bg:rgba(64,145,187,.14);
+  --pink:#ec8bb8;
+  --pink-bg:rgba(206,83,139,.15);
+  --yellow:#edc774;
+  --yellow-bg:rgba(197,145,38,.13);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif;
+  line-height:1.55;transition:background .18s,color .18s;
+}
+button,input,summary{font:inherit}button{color:inherit}a{color:inherit}
+.app{max-width:1180px;margin:0 auto;padding:38px 26px 84px}
+.topbar{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-bottom:46px}
+.top-actions{display:flex;align-items:center;gap:14px}
+.source-links{display:flex;gap:10px;flex-wrap:wrap}
+.source-links a{font-size:11px;color:var(--muted);text-decoration:none}
+.source-links a:hover{color:var(--text)}
+.hero{border-top:3px solid var(--ow-orange);padding-top:22px}
+.kicker{color:var(--ow-orange-strong);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.055em;margin:10px 0 16px;max-width:880px;word-break:keep-all}
+.intro{max-width:820px;color:var(--muted);font-size:14px;margin:0 0 26px;word-break:keep-all}
+.controls{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--surface);padding:10px;border-radius:var(--radius)
+}
+.field{display:flex;flex:1;flex-direction:column;gap:6px;max-width:360px;min-width:0;padding:8px 10px}
+.field label.label{font-size:10px;color:var(--muted);font-weight:750}
+.field input[type="date"]{
+  width:100%;background:var(--input);border:0;border-bottom:1px solid var(--line);color:var(--text);
+  padding:8px 2px;outline:none
+}
+.field input:focus{border-color:var(--ow-orange)}
+.reset-attendance{
+  flex:0 0 auto;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;color:var(--muted);
+  cursor:pointer;font-size:10px;font-weight:800;padding:8px 10px
+}
+.reset-attendance:hover{background:var(--surface-3);color:var(--text)}
+.notice{display:none;margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--yellow-bg);color:var(--yellow);font-size:11px}
+.notice.show{display:block}
+.summary{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin:16px 0 42px;background:var(--surface);
+  border-radius:var(--radius);overflow:hidden
+}
+.metric{padding:16px 17px;position:relative}
+.metric+.metric:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line)}
+.metric .label{font-size:10px;color:var(--muted);margin-bottom:5px}
+.metric .value{font-weight:800;font-size:20px;letter-spacing:-.025em}
+.metric .value.wp-total{display:flex;align-items:baseline;gap:7px}
+.wp-breakdown{color:var(--faint);font-size:10px;font-weight:700;letter-spacing:0;white-space:nowrap}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:34px 0 12px}
+.section-head h2{font-size:20px;letter-spacing:-.025em;margin:0}
+.calendar-pc-event-legend{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;font-weight:750;line-height:1}
+.calendar-pc-event-legend i{display:block;width:25px;height:13px;border:1px solid rgba(240,100,20,.18);border-radius:5px;background:var(--pc-event-bg)}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:4px;padding:3px 7px;font-size:9px;font-weight:750}
+.tag.home{background:var(--blue-bg);color:var(--blue)}
+.tag.pc{background:var(--ow-orange-soft);color:var(--ow-orange-strong)}
+.tag.skip{background:var(--surface-2);color:var(--muted)}
+.tag.good{background:var(--green-bg);color:var(--green)}
+.tag.event{background:var(--ow-orange-soft);color:var(--ow-orange-strong)}
+.calendar-wrap{background:var(--surface);border-radius:var(--radius);padding:10px}
+.calendar-period{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:3px 4px 12px;font-size:9px;color:var(--muted)}
+.calendar-period b{color:var(--text);font-size:10px}.period-track{height:4px;background:var(--surface-3);border-radius:999px;overflow:hidden}
+.period-progress{display:block;width:0;height:100%;border-radius:inherit;background:var(--ow-orange);transition:width .2s ease}
+.calendar-wrap{--calendar-gap:5px}
+.weekdays,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--calendar-gap)}
+.weekdays{margin-bottom:5px}
+.weekdays div{padding:7px 5px;font-size:9px;color:var(--faint);text-align:center;font-weight:700}
+.weekdays .sun{color:var(--weekend-red)}
+.weekdays .sat{color:var(--blue)}
+.cell{
+  appearance:none;border:0;position:relative;min-height:118px;padding:9px;border-radius:8px;
+  background:var(--tile);cursor:pointer;text-align:center;transition:background .12s,transform .12s
+}
+.cell:hover:not(.blank){background:var(--tile-hover);transform:translateY(-1px)}
+.cell.blank{background:transparent;cursor:default}
+.cell.fixed-pc-event{background:var(--pc-event-bg);border-radius:0}
+.cell.fixed-pc-event.pc-event-start{border-radius:8px 0 0 8px}
+.cell.fixed-pc-event.pc-event-end{border-radius:0 8px 8px 0}
+.cell.fixed-pc-event.pc-event-start:after{content:"";position:absolute;top:0;bottom:0;left:100%;width:var(--calendar-gap);background:var(--pc-event-bg);pointer-events:none}
+.cell.event-start,.cell.event-end{box-shadow:none}
+.cell.event-start:before,.cell.event-end:after{content:"";position:absolute;top:8px;bottom:8px;width:3px;border-radius:999px;background:var(--ow-orange);pointer-events:none}
+.cell.event-start:before{left:0}.cell.event-end:after{right:0}
+.cell.skip{opacity:.62}
+.cell.skip .daytitle{color:var(--faint)}
+.date{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;align-items:center;font-size:13px;font-weight:850;line-height:1.1;color:var(--text)}
+.attendance-reward{display:flex;justify-content:center;align-items:center;min-height:30px;margin-top:25px}
+.attendance-stamp{position:absolute;top:8px;left:8px;z-index:2;display:grid;place-items:center;width:22px;height:22px;border:2px solid #79b82a;border-radius:50%;background:transparent;color:#79b82a;font-size:13px;font-weight:900;line-height:1}
+.calendar-reward-icon{width:30px;height:30px;border-radius:6px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative}
+.calendar-reward-icon img{width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:2}
+.calendar-reward-icon .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:8px;font-weight:900;color:var(--muted)}
+.calendar-reward-name{font-size:9px;color:var(--muted);margin-top:4px;line-height:1.3;text-align:center}
+.daytitle{font-size:11px;font-weight:750;margin-top:31px;line-height:1.35;text-align:center}
+.cell .badges{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:8px}.cell .tag{padding:2px 5px;font-size:8px}
+details.rewards{margin-top:34px;background:var(--surface);border-radius:var(--radius);overflow:hidden}
+details.rewards>summary{
+  list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:15px 16px;font-size:13px;font-weight:800
+}
+details.rewards>summary::-webkit-details-marker{display:none}
+.summary-copy{display:flex;flex-direction:column;gap:2px}
+.summary-copy small{font-weight:500;color:var(--muted);font-size:9px}
+.chevron{position:relative;flex:0 0 20px;width:20px;height:20px;color:var(--muted)}
+.chevron:before,.chevron:after{content:"";position:absolute;top:9px;width:9px;height:2px;border-radius:999px;background:currentColor;transition:transform .16s ease}
+.chevron:before{left:2px;transform:rotate(45deg)}
+.chevron:after{right:2px;transform:rotate(-45deg)}
+details[open] .chevron:before{transform:rotate(-45deg)}
+details[open] .chevron:after{transform:rotate(45deg)}
+.rewardtable{border-top:1px solid var(--line)}
+.rewardrow{display:grid;grid-template-columns:54px 44px 1fr 78px 104px;align-items:center;min-height:50px;font-size:11px}
+.rewardrow+.rewardrow{border-top:1px solid var(--line)}
+.rewardrow>div{padding:8px 10px}
+.rewardrow .icon{display:flex;align-items:center;white-space:nowrap}
+.rewardrow.head{background:var(--surface-2);font-size:9px;color:var(--muted);font-weight:700}
+.rewardrow .wp{text-align:right}.rewardrow .pcwp{text-align:right;color:var(--ow-orange-strong)}
+.reward-icon{
+  width:34px;height:34px;border-radius:6px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative
+}
+.reward-icon img{width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:2}
+.reward-icon .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--muted)}
+.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:30;backdrop-filter:blur(2px)}
+.drawer-bg.open{display:block}
+.drawer{
+  position:fixed;right:0;top:0;height:100%;width:min(470px,94vw);background:var(--bg-2);
+  transform:translateX(101%);transition:transform .2s ease;z-index:31;overflow:auto;padding:24px 24px 48px
+}
+.drawer.open{transform:translateX(0)}
+.drawer-drag-handle{display:none}
+.close{border:0;background:var(--surface-2);border-radius:6px;padding:6px 9px;cursor:pointer;float:right;color:var(--muted)}
+.drawer .eyebrow{font-size:9px;color:var(--ow-orange-strong);font-weight:850;text-transform:uppercase;letter-spacing:.11em;margin-top:34px}
+.drawer h3{font-size:25px;letter-spacing:-.04em;margin:7px 0 4px}
+.drawer .dateLine{font-size:11px;color:var(--muted)}
+.attendance-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:11px 12px;background:var(--surface);border-radius:7px}
+.attendance-toggle b{display:block;font-size:11px}.attendance-toggle span{display:block;margin-top:2px;font-size:9px;color:var(--muted)}
+.attendance-toggle input{appearance:none;width:24px;height:24px;margin:0;border:1px solid var(--line);border-radius:5px;background:var(--input);display:grid;place-items:center;cursor:pointer}
+.attendance-toggle input:checked{background:var(--ow-orange);border-color:var(--ow-orange)}
+.attendance-toggle input:checked:after{content:"✓";color:#fff;font-size:15px;font-weight:900}
+.attendance-toggle input:disabled{cursor:not-allowed;opacity:.45}
+.block{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
+.block h4{font-size:11px;margin:0 0 8px}
+.line{display:flex;justify-content:space-between;gap:20px;padding:6px 0;font-size:11px}
+.line span:first-child{color:var(--muted)}.line span:last-child{text-align:right;font-weight:700}
+.line.locked{opacity:.38}.line.locked span:last-child{color:var(--faint)}
+.reward-detail{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 0;font-size:11px
+}
+.reward-detail .reward-left{display:flex;align-items:center;gap:9px;min-width:0}
+.reward-detail .reward-left .copy{min-width:0}
+.reward-detail .reward-left .copy small{display:block;color:var(--muted);font-size:9px;margin-bottom:1px}
+.reward-detail .reward-left .copy b{display:block;font-size:11px;white-space:normal}
+.reward-detail .reward-value{text-align:right;font-weight:700;white-space:nowrap}
+.mini-reward-icon{
+  flex:0 0 34px;width:34px;height:34px;border-radius:7px;background:var(--surface-2);
+  display:grid;place-items:center;overflow:hidden;position:relative
+}
+.mini-reward-icon img{width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:2}
+.mini-reward-icon.skin-thumb img{object-fit:cover;padding:0}
+.mini-reward-icon .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:8px;font-weight:900;color:var(--muted)}
+.skin{margin-top:12px;border-radius:8px;overflow:hidden;background:var(--surface)}
+.skin img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--surface-2)}
+.skin img.skin-portrait{object-fit:contain;background:#111827}
+.skin .caption{padding:10px 12px}.skin .caption b{font-size:12px;display:block}.skin .caption span,.skin .caption a{font-size:9px;color:var(--muted)}
+.mutedbox{background:var(--surface);border-radius:6px;padding:10px 12px;font-size:10px;color:var(--muted);margin-top:10px}
+.drawer a.official{display:inline-block;margin-top:14px;font-size:10px;text-decoration:none;color:var(--ow-orange-strong)}
+.footer{margin-top:34px;font-size:9px;color:var(--faint);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:900px){
+  .summary{grid-template-columns:repeat(2,1fr)}
+  .cell{min-height:104px}
+}
+@media(max-width:680px){
+  .app{padding:22px 10px 54px}.topbar{display:none}.source-links{display:none}
+  h1{font-size:34px}.intro{font-size:12px}.controls{padding:6px}
+  .summary{grid-template-columns:repeat(2,1fr);margin-bottom:30px}
+  .metric{padding:12px}.metric .value{font-size:17px}.metric .value.wp-total{gap:4px}.wp-breakdown{font-size:8px}
+  .metric+.metric:before{left:0;right:auto;top:12px;bottom:12px;width:1px;height:auto}
+  .calendar-wrap{--calendar-gap:3px;padding:6px}.calendar-period{gap:7px;padding:3px 3px 9px;font-size:8px}.calendar-period b{font-size:9px}.weekdays div{padding:5px 1px;font-size:8px}
+  .cell{min-height:82px;padding:6px;border-radius:6px}.daytitle{font-size:9px;margin-top:20px}
+  .cell.event-start:before,.cell.event-end:after{top:6px;bottom:6px;width:2px}
+  .date{top:6px;font-size:10px}.attendance-reward{min-height:20px;margin-top:20px}.attendance-stamp{top:6px;left:6px;width:17px;height:17px;border-width:1px;font-size:10px}.calendar-reward-icon{width:20px;height:20px;border-radius:4px}.calendar-reward-icon img{padding:2px}.calendar-reward-icon .fallback{font-size:6px}.calendar-reward-name{display:none}.cell .tag{font-size:7px;padding:2px 3px}.cell .badges{gap:2px;margin-top:5px}
+  .calendar-pc-event-legend{gap:5px;font-size:9px}.calendar-pc-event-legend i{width:21px;height:11px;border-radius:4px}
+  .rewardrow{grid-template-columns:38px 40px 1fr 48px 62px;font-size:9px}.rewardrow>div{padding:6px 5px}
+  .reward-icon{width:28px;height:28px}.rewardrow.head{font-size:8px}
+  .drawer{
+    top:auto;bottom:0;right:0;width:100%;height:95vh;height:95dvh;border-radius:16px 16px 0 0;
+    transform:translateY(101%);padding:18px 16px calc(32px + env(safe-area-inset-bottom))
+  }
+  .drawer .close{display:none}
+  .drawer.open{transform:translateY(0)}
+  .drawer.open.dragging{transform:translateY(var(--drawer-drag-offset,0px));transition:none}
+  .drawer-drag-handle{display:block;height:24px;margin:-12px 0 0;position:relative;touch-action:none;cursor:grab}
+  .drawer-drag-handle:before{content:"";position:absolute;top:12px;left:50%;width:38px;height:4px;border-radius:99px;background:var(--surface-3);transform:translateX(-50%)}
+  .drawer.dragging .drawer-drag-handle{cursor:grabbing}
+  .drawer .eyebrow{margin-top:18px}.drawer h3{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="top-actions">
+      <div class="source-links">
+        <a href="https://overwatch.nexon.com/news/event/708/%EC%88%98%EC%A0%95-%EB%9F%B0%EC%B9%AD-%EA%B8%B0%EB%85%90-d-va%EC%99%80-%ED%95%A8%EA%BB%98-%EC%98%A4%ED%94%88-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%8B%9C%EC%9E%91-%EC%9D%B4%EB%B2%A4%ED%8A%B8-3%EC%A2%85-%EC%95%88%2525252525EB" target="_blank">출석 이벤트 공식 공지 ↗</a>
+        <a href="https://overwatch.nexon.com/news/event/804/%EC%A3%BC%EB%A7%90-pc%EB%B0%A9-%EC%98%A4%EB%A9%B4-%EB%84%A5%EC%8A%A8%EC%9D%B4-%EC%8F%9C%EB%8B%A4-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%95%88%EB%82%B4" target="_blank">PC방 이벤트 공식 공지 ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="kicker">OVERWATCH EVENT PLAN</div>
+    <h1>출석 이벤트 플래너</h1>
+    <p class="intro">
+      오버워치 [D.Va와 함께, 오픈 이벤트 시작!] 이벤트 보상을 극대화하기위해 16~21회차 출석을 PC방 이벤트 6일에 맞춰주는 일정표예요.<br>
+      첫 출석일만 입력하면 마지막 6회차가 PC방 이벤트 날짜에 맞도록 자동으로 배치해요.
+    </p>
+  </section>
+
+  <div class="controls">
+    <div class="field">
+      <label class="label" for="firstDate">1회차 첫 출석일</label>
+      <input id="firstDate" type="date" min="2026-08-12" max="2026-09-15" value="2026-08-12">
+    </div>
+    <button id="resetAttendance" class="reset-attendance" type="button">초기화</button>
+  </div>
+
+  <div id="warning" class="notice"></div>
+
+  <div class="summary">
+    <div class="metric"><div class="label">6회차 PC방 이벤트 배치</div><div class="value" id="mFinalSix">0 / 6</div></div>
+    <div class="metric"><div class="label">획득 WP 합계</div><div class="value wp-total"><span id="mWpTotal">+0</span><span class="wp-breakdown">기본 <span id="mBaseWp">0</span> + PC방 <span id="mPcWp">0</span></span></div></div>
+  </div>
+
+  <div class="section-head">
+    <div>
+      <h2>캘린더</h2>
+    </div>
+    <span class="calendar-pc-event-legend">PC방 이벤트 기간<i aria-hidden="true"></i></span>
+  </div>
+  <div class="calendar-wrap">
+    <div class="calendar-period" aria-label="이벤트 기간: 2026년 8월 12일 시작, 9월 15일 종료">
+      <span><b>08.12</b> 이벤트 시작</span><span class="period-track" id="periodTrack" role="progressbar" aria-label="출석 진행률" aria-valuemin="0" aria-valuemax="21"><span class="period-progress" id="periodProgress"></span></span><span><b>09.15</b> 이벤트 종료</span>
+    </div>
+    <div class="weekdays"><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div><div class="sun">일</div></div>
+    <div class="days" id="calendarDays"></div>
+  </div>
+
+  <details class="rewards">
+    <summary>
+      <span class="summary-copy">회차별 기본 보상</span>
+      <span class="chevron" aria-hidden="true"></span>
+    </summary>
+    <div class="rewardtable" id="rewardTable"></div>
+  </details>
+
+  <div class="footer">
+    전리품 상자·크레딧·신화 프리즘·배틀 패스 등 보상 아이콘은 게임 자산을 정리한 Overwatch Wiki/Wikimedia 자료를 연결했고,
+    원격 이미지 서버가 차단될 때는 같은 위치에 간단한 대체 아이콘이 보여요.
+  </div>
+</div>
+
+<div id="drawerBg" class="drawer-bg"></div>
+<aside id="drawer" class="drawer">
+  <div id="drawerDragHandle" class="drawer-drag-handle" aria-hidden="true"></div>
+  <button id="closeDrawer" class="close">닫기</button>
+  <div class="eyebrow" id="dEyebrow">DAY DETAIL</div>
+  <h3 id="dTitle"></h3>
+  <div class="dateLine" id="dDate"></div>
+  <div id="dContent"></div>
+</aside>
+
+<script>
+const EVENT_START="2026-08-12", EVENT_END="2026-09-15";
+const REWARDS=[null, {"name": "스프레이 · 유나 (D.Mon)", "wp": 10, "type": "spray"}, {"name": "전리품 상자 ×3", "wp": 20, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 30, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 40, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 50, "type": "loot"}, {"name": "무기 장식품 · 비스트의 검", "wp": 60, "type": "charm"}, {"name": "특급 전리품 상자 ×2", "wp": 70, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 90, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 110, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 130, "type": "epic"}, {"name": "크레딧 250", "wp": 150, "type": "credits"}, {"name": "플레이어 아이콘 · 물어와!", "wp": 150, "type": "playericon"}, {"name": "배틀 패스 1단계", "wp": 190, "type": "battlepass"}, {"name": "전설 전리품 상자 ×1", "wp": 210, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 240, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 270, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 300, "type": "legendary"}, {"name": "스킨 · 태극기 (D.Va)", "wp": 330, "type": "skin"}, {"name": "프로필 카드 · 비스트 출격!", "wp": 360, "type": "namecard"}, {"name": "신화 프리즘 ×5", "wp": 390, "type": "prism"}, {"name": "신화 프리즘 ×15", "wp": 420, "type": "prism"}];
+const WEEKENDS=[{"id": "w1", "name": "1주차 PC방 이벤트", "dates": ["2026-08-29", "2026-08-30"], "skin": "알로하 포르드페 · 마우가", "skinImage": "./assets/images/mauga-aloha-fordfe.png", "epic": 3, "legendary": 3, "prisms": 30}, {"id": "w2", "name": "2주차 PC방 이벤트", "dates": ["2026-09-05", "2026-09-06"], "skin": "어반 호퍼 · 루시우", "skinImage": "./assets/images/lucio-urban-hopper.png", "epic": 3, "legendary": 3, "prisms": 30}, {"id": "w3", "name": "3주차 PC방 이벤트", "dates": ["2026-09-12", "2026-09-13"], "skin": "심연 방랑자 · 벤처", "skinImage": "./assets/images/venture-voidwalker-white.png", "skinThumbnailImage": "./assets/images/venture-voidwalker-white-face.png", "skinImageClass": "skin-portrait", "epic": 5, "legendary": 5, "prisms": 50}];
+const WEEKEND_SKIN_THUMBNAILS=Object.freeze({
+  w1:"./assets/images/mauga-aloha-fordfe-face.png",
+  w2:"./assets/images/lucio-urban-hopper-face.png"
+});
+const ICONS={"loot": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Loot_Box_OW2.png", "epic": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Epic_Loot_Box.png", "legendary": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Legendary_Loot_Box.png", "credits": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Credits.svg", "battlepass": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Battle_Pass_Icon.png", "prism": "https://overwatch.fandom.com/wiki/Special:Redirect/file/Mythic_Prism.png", "playericon": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Overwatch_Dark_player_icon.webp", "spray": "./assets/images/reward-spray-yuna-dmon.svg", "charm": "./assets/images/reward-charm-beast-sword.svg", "skin": "./assets/images/dva-taegeukgi-face.png", "namecard": "./assets/images/reward-namecard-beast-sortie.svg"};
+const SOURCE={dva:"https://overwatch.nexon.com/news/event/708/%EC%88%98%EC%A0%95-%EB%9F%B0%EC%B9%AD-%EA%B8%B0%EB%85%90-d-va%EC%99%80-%ED%95%A8%EA%BB%98-%EC%98%A4%ED%94%88-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%8B%9C%EC%9E%91-%EC%9D%B4%EB%B2%A4%ED%8A%B8-3%EC%A2%85-%EC%95%88%2525252525EB",pc:"https://overwatch.nexon.com/news/event/804/%EC%A3%BC%EB%A7%90-pc%EB%B0%A9-%EC%98%A4%EB%A9%B4-%EB%84%A5%EC%8A%A8%EC%9D%B4-%EC%8F%9C%EB%8B%A4-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%95%88%EB%82%B4",xbox:"https://www.xbox.com/ko-KR/games/store/100/9PC7VFGX7QB7"};
+
+const AppConfig=Object.freeze({
+  eventStart:EVENT_START,
+  eventEnd:EVENT_END,
+  rewards:REWARDS,
+  weekends:WEEKENDS,
+  weekendSkinThumbnails:WEEKEND_SKIN_THUMBNAILS,
+  icons:ICONS,
+  source:SOURCE,
+  dayNames:Object.freeze(["일","월","화","수","목","금","토"]),
+  fallbackLabels:Object.freeze({spray:"SPR",loot:"BOX",epic:"EPIC",legendary:"LEG",credits:"CR",playericon:"ICON",battlepass:"BP",charm:"CHARM",skin:"SKIN",namecard:"CARD",prism:"◇"})
+});
+
+const Dom=Object.freeze({
+  qs(selector,root=document){return root.querySelector(selector)},
+  make(tag,className=""){const element=document.createElement(tag);if(className) element.className=className;return element}
+});
+
+const DateUtil=Object.freeze({
+  pad(value){return String(value).padStart(2,"0")},
+  isIsoDate(value){return typeof value==="string" && /^\d{4}-\d{2}-\d{2}$/.test(value)},
+  parse(value){const [year,month,date]=value.split("-").map(Number);return new Date(year,month-1,date,12)},
+  addDays(value,days){const date=DateUtil.parse(value);date.setDate(date.getDate()+days);return DateUtil.key(date)},
+  key(date){return `${date.getFullYear()}-${DateUtil.pad(date.getMonth()+1)}-${DateUtil.pad(date.getDate())}`},
+  range(start,end){
+    const dates=[],cursor=DateUtil.parse(start),last=DateUtil.parse(end);
+    while(cursor<=last){dates.push(DateUtil.key(cursor));cursor.setDate(cursor.getDate()+1)}
+    return dates;
+  },
+  format(value){const date=DateUtil.parse(value);return `${date.getMonth()+1}월 ${date.getDate()}일 (${AppConfig.dayNames[date.getDay()]})`}
+});
+
+const Formatter=Object.freeze({
+  number(value){return value.toLocaleString("ko-KR")}
+});
+
+const Html=Object.freeze({
+  escape(value){
+    return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  }
+});
+
+const AttendanceModel=Object.freeze({
+  normalizeInput(input){
+    const firstDate=AttendanceModel.clampDate(DateUtil.isIsoDate(input.firstDate)?input.firstDate:AppConfig.eventStart);
+    const attendanceOverrides={};
+    for(const [date,attend] of Object.entries(input.attendanceOverrides||{})){
+      if(DateUtil.isIsoDate(date) && date>firstDate && date<=AppConfig.eventEnd && typeof attend==="boolean") attendanceOverrides[date]=attend;
+    }
+    const pcAttendanceOverrides={};
+    for(const [date,isPc] of Object.entries(input.pcAttendanceOverrides||{})){
+      if(DateUtil.isIsoDate(date) && date>=firstDate && date<=AppConfig.eventEnd && typeof isPc==="boolean") pcAttendanceOverrides[date]=isPc;
+    }
+    return {firstDate,attendanceOverrides,pcAttendanceOverrides};
+  },
+  clampDate(value){
+    if(value<AppConfig.eventStart) return AppConfig.eventStart;
+    if(value>AppConfig.eventEnd) return AppConfig.eventEnd;
+    return value;
+  },
+  pcBonus(round){return round>=1 && round<=21?AppConfig.rewards[round].wp:0},
+  buildWeekendPlans(input){
+    const plans=[],pcVisitMap={};
+    for(const weekend of AppConfig.weekends){
+      const accessible=weekend.dates.filter(date=>date>=input.firstDate && date<=AppConfig.eventEnd);
+      if(!accessible.length){
+        plans.push({...weekend,selected:false,accessible,reason:"1회차 첫 출석일 이전이에요"});
+        continue;
+      }
+
+      for(const date of accessible) pcVisitMap[date]={weekendId:weekend.id,manual:false};
+      plans.push({...weekend,selected:true,accessible});
+    }
+    return {plans,pcVisitMap};
+  },
+  buildAttendanceSchedule(firstDate,pcVisitMap,attendanceOverrides,requestedTarget){
+    const dates=DateUtil.range(firstDate,AppConfig.eventEnd);
+    const totalRounds=AppConfig.rewards.length-1;
+    const availableCount=dates.filter(date=>attendanceOverrides[date]!==false).length;
+    const target=Math.max(0,Math.min(Number.isInteger(requestedTarget)?requestedTarget:totalRounds,totalRounds,availableCount));
+    if(!dates.length) return {target:0,schedule:{}};
+
+    const dp=Array.from({length:dates.length+1},()=>Array(target+1).fill(null));
+    dp[0][0]={score:0,prev:null,action:null};
+
+    for(let i=0;i<dates.length;i++){
+      for(let round=0;round<=target;round++){
+        const current=dp[i][round];
+        if(!current) continue;
+        const date=dates[i];
+        const override=attendanceOverrides[date];
+
+        if((i!==0 || target===0) && override!==true){
+          const skip={score:current.score,prev:round,action:"skip"};
+          if(!dp[i+1][round] || skip.score>dp[i+1][round].score) dp[i+1][round]=skip;
+        }
+
+        if(round<target && override!==false){
+          const nextRound=round+1;
+          const bonus=pcVisitMap[date]?AttendanceModel.pcBonus(nextRound):0;
+          const tieBreaker=(dates.length-i)*0.000001;
+          const attend={score:current.score+bonus+tieBreaker,prev:round,action:"attend"};
+          if(!dp[i+1][nextRound] || attend.score>dp[i+1][nextRound].score) dp[i+1][nextRound]=attend;
+        }
+      }
+    }
+
+    const schedule={};
+    let round=target;
+    for(let i=dates.length;i>0;i--){
+      const node=dp[i][round],date=dates[i-1];
+      if(node.action==="attend"){
+        schedule[date]={attend:true,round};
+        round=node.prev;
+      }else{
+        schedule[date]={attend:false,round:null};
+        round=node.prev;
+      }
+    }
+    return {target,schedule};
+  },
+  calculatePlan(rawInput){
+    const input=AttendanceModel.normalizeInput(rawInput);
+    const {plans,pcVisitMap:weekendPcVisitMap}=AttendanceModel.buildWeekendPlans(input);
+    const pcVisitMap={...weekendPcVisitMap};
+    for(const [date,isPc] of Object.entries(input.pcAttendanceOverrides)){
+      if(isPc) pcVisitMap[date]=weekendPcVisitMap[date]||{weekendId:null,manual:true};
+      else delete pcVisitMap[date];
+    }
+    const {target,schedule}=AttendanceModel.buildAttendanceSchedule(input.firstDate,pcVisitMap,input.attendanceOverrides,rawInput.attendanceTarget);
+
+    let attendanceCount=0;
+    let baseWp=0;
+    let pcWp=0;
+    const pcEventDates=new Set(AppConfig.weekends.flatMap(weekend=>weekend.dates));
+    let finalSixPcCount=0;
+    for(const [date,day] of Object.entries(schedule)){
+      if(day.attend){
+        attendanceCount++;
+        baseWp+=AppConfig.rewards[day.round].wp;
+      }
+      if(day.attend && pcVisitMap[date]){
+        pcWp+=AttendanceModel.pcBonus(day.round);
+        if(pcEventDates.has(date)) finalSixPcCount++;
+      }
+    }
+
+    const finalSixOnPc=finalSixPcCount===pcEventDates.size;
+
+    return {
+      input,
+      plans,
+      pcVisitMap,
+      target,
+      schedule,
+      totals:{attendanceCount,attendanceTotal:AppConfig.rewards.length-1,baseWp,pcWp,finalSixPcCount,finalSixOnPc}
+    };
+  },
+  planForDate(date,plans){return plans.find(plan=>plan.dates.includes(date))}
+});
+
+class PlannerViewModel{
+  constructor(model){
+    this.model=model;
+    this.plan=null;
+    this.attendanceOverrides={};
+    this.pcAttendanceOverrides={};
+    this.attendanceTarget=null;
+  }
+
+  update(rawInput){
+    const input=this.model.normalizeInput(rawInput);
+    if(this.plan && this.plan.input.firstDate!==input.firstDate){
+      this.attendanceOverrides={};
+      this.pcAttendanceOverrides={};
+      this.attendanceTarget=null;
+    }
+    return this.recalculate(input.firstDate);
+  }
+
+  recalculate(firstDate){
+    this.plan=this.model.calculatePlan({
+      firstDate,
+      attendanceOverrides:this.attendanceOverrides,
+      pcAttendanceOverrides:this.pcAttendanceOverrides,
+      attendanceTarget:this.attendanceTarget
+    });
+    this.attendanceTarget=this.plan.target;
+    return this.pageState();
+  }
+
+  toggleAttendance(date){
+    if(!this.plan || !this.plan.schedule[date]) return this.pageState();
+
+    if(date===this.plan.input.firstDate && this.plan.schedule[date].attend){
+      const nextFirstDate=DateUtil.addDays(date,1);
+      if(nextFirstDate>AppConfig.eventEnd) return this.pageState();
+      this.attendanceOverrides={};
+      this.pcAttendanceOverrides={};
+      this.attendanceTarget=null;
+      return this.recalculate(nextFirstDate);
+    }
+
+    if(date<this.plan.input.firstDate) return this.pageState();
+
+    const nextAttend=!this.plan.schedule[date].attend;
+    const nextOverrides={...this.attendanceOverrides,[date]:nextAttend};
+    const nextPcOverrides={...this.pcAttendanceOverrides};
+    const isPcEventDate=AppConfig.weekends.some(weekend=>weekend.dates.includes(date));
+    if(!nextAttend){
+      if(isPcEventDate) nextPcOverrides[date]=false;
+      else delete nextPcOverrides[date];
+    }
+    const totalRounds=AppConfig.rewards.length-1;
+    const availableCount=DateUtil.range(this.plan.input.firstDate,AppConfig.eventEnd).filter(item=>nextOverrides[item]!==false).length;
+    const nextTarget=Math.max(0,Math.min(totalRounds,availableCount,this.attendanceTarget+(nextAttend?1:-1)));
+    const forcedAttendCount=Object.values(nextOverrides).filter(value=>value===true).length;
+    if(nextAttend && forcedAttendCount>nextTarget) return this.pageState();
+
+    this.attendanceOverrides=nextOverrides;
+    this.pcAttendanceOverrides=nextPcOverrides;
+    this.attendanceTarget=nextTarget;
+    return this.recalculate(this.plan.input.firstDate);
+  }
+
+  resetAttendance(){
+    if(!this.plan) return this.pageState();
+
+    const firstDate=this.plan.input.firstDate;
+    this.attendanceOverrides={};
+    this.pcAttendanceOverrides=Object.fromEntries(
+      AppConfig.weekends
+        .flatMap(weekend=>weekend.dates)
+        .filter(date=>date>=firstDate && date<=AppConfig.eventEnd)
+        .map(date=>[date,false])
+    );
+    this.attendanceTarget=0;
+    return this.recalculate(firstDate);
+  }
+
+  togglePcAttendance(date){
+    const day=this.plan?.schedule[date];
+    const visit=this.plan?.pcVisitMap[date];
+    if(!day?.attend) return this.pageState();
+
+    const nextIsPc=!Boolean(visit);
+    const isEventDate=AppConfig.weekends.some(weekend=>weekend.dates.includes(date));
+    if(isEventDate && !nextIsPc) this.attendanceOverrides={...this.attendanceOverrides,[date]:true};
+    this.pcAttendanceOverrides={...this.pcAttendanceOverrides,[date]:nextIsPc};
+    return this.recalculate(this.plan.input.firstDate);
+  }
+
+  pageState(){
+    const {input,totals}=this.plan;
+    return {
+      input,
+      summary:{
+        finalSix:`${totals.finalSixPcCount} / 6`,
+        wpTotal:`+${Formatter.number(totals.baseWp+totals.pcWp)}`,
+        baseWp:Formatter.number(totals.baseWp),
+        pcWp:Formatter.number(totals.pcWp)
+      },
+      warning:"",
+      calendarCells:this.calendarCells(),
+      calendarProgress:{value:totals.attendanceCount,total:totals.attendanceTotal}
+    };
+  }
+
+  calendarCells(){
+    const cells=[],eventStart=DateUtil.parse(AppConfig.eventStart);
+    const startOffset=(eventStart.getDay()+6)%7;
+    for(let i=0;i<startOffset;i++) cells.push({type:"blank"});
+
+    for(const date of DateUtil.range(AppConfig.eventStart,AppConfig.eventEnd)){
+      cells.push(this.dayCell(date));
+    }
+
+    const total=startOffset+DateUtil.range(AppConfig.eventStart,AppConfig.eventEnd).length;
+    const trailing=(7-(total%7))%7;
+    for(let i=0;i<trailing;i++) cells.push({type:"blank"});
+    return cells;
+  }
+
+  dayCell(date){
+    const parsed=DateUtil.parse(date);
+    const before=date<this.plan.input.firstDate;
+    const schedule=this.plan.schedule[date];
+    const visit=this.plan.pcVisitMap[date];
+    const eventWeekend=AppConfig.weekends.find(weekend=>weekend.dates.includes(date));
+    const reward=schedule?.attend?AppConfig.rewards[schedule.round]:null;
+    const status=schedule?.attend?(visit?"pc":"home"):"skip";
+    const badges=[];
+    let title;
+
+    if(schedule?.attend){
+      title=`${schedule.round}회차 · ${visit?"PC방 출석":"일반 출석"}`;
+      badges.push({kind:"home",text:`+${reward.wp} WP`});
+      if(visit) badges.push({kind:"good",text:`PC방 +${reward.wp} WP`});
+    }else{
+      title="미출석";
+      if(eventWeekend) badges.push({kind:"pc",text:"PC방 이벤트"});
+    }
+
+    return {
+      type:"day",
+      date,
+      status,
+      disabled:before,
+      eventStart:date===AppConfig.eventStart,
+      eventEnd:date===AppConfig.eventEnd,
+      fixedPcEvent:Boolean(eventWeekend),
+      pcEventStart:Boolean(eventWeekend && eventWeekend.dates[0]===date),
+      pcEventEnd:Boolean(eventWeekend && eventWeekend.dates.at(-1)===date),
+      dateLabel:`${parsed.getMonth()+1}.${parsed.getDate()}`,
+      calendarReward:reward?{name:reward.name,iconUrl:AppConfig.icons[reward.type]||"",fallback:AppConfig.fallbackLabels[reward.type]||"ITEM"}:null,
+      title,
+      badges
+    };
+  }
+
+  rewardRows(){
+    return AppConfig.rewards.slice(1).map((reward,index)=>({
+      round:index+1,
+      item:reward,
+      iconUrl:AppConfig.icons[reward.type]||"",
+      fallback:AppConfig.fallbackLabels[reward.type]||"ITEM"
+    }));
+  }
+
+  dayDetail(date){
+    const schedule=this.plan.schedule[date];
+    const visit=this.plan.pcVisitMap[date];
+    const weekend=this.model.planForDate(date,this.plan.plans);
+    const reward=schedule?.attend?AppConfig.rewards[schedule.round]:null;
+    return {
+      eyebrow:visit?"PC BANG DAY":"ATTENDANCE DAY",
+      title:schedule?.attend?`${schedule.round}회차 ${visit?"PC방 출석":"일반 출석"}`:"미출석",
+      dateText:DateUtil.format(date),
+      attendanceControl:{
+        checked:Boolean(schedule?.attend),
+        disabled:date===AppConfig.eventEnd,
+      },
+      pcAttendanceControl:{
+        checked:Boolean(visit),
+        disabled:!schedule?.attend
+      },
+      attendance:reward?this.attendanceDetail(reward,visit):null,
+      weekend:this.weekendDetail(weekend,visit),
+      officialLink:{href:AppConfig.source.dva,label:"출석 이벤트 공식 공지 ↗"}
+    };
+  }
+
+  attendanceDetail(reward,visit){
+    const rows=[
+      {label:"기본 WP",value:`+${reward.wp} WP`},
+      {label:"PC방 보너스 WP",value:`+${reward.wp} WP`,locked:!visit}
+    ];
+    return {
+      heading:"D.Va의 매일 접속해! 보상",
+      reward:{label:"회차 보상",type:reward.type,itemName:reward.name},
+      rows
+    };
+  }
+
+  weekendDetail(weekend,visit){
+    if(visit && weekend){
+      return {
+        mode:"selected",
+        heading:`${weekend.name} 보상`,
+        skin:{name:weekend.skin,imageUrl:weekend.skinImage,imageClass:weekend.skinImageClass||""},
+        rewards:[
+          {label:"주말 접속 보상",type:"skin",itemName:weekend.skin,imageUrl:AppConfig.weekendSkinThumbnails[weekend.id]||weekend.skinThumbnailImage||weekend.skinImage},
+          {label:"누적 1시간",type:"epic",itemName:`특급 전리품 상자 ×${weekend.epic}`},
+          {label:"누적 2시간",type:"legendary",itemName:`전설 전리품 상자 ×${weekend.legendary}`},
+          {label:"누적 3시간",type:"prism",itemName:`신화 프리즘 ×${weekend.prisms}`}
+        ],
+        officialLink:{href:AppConfig.source.pc,label:"PC방 이벤트 공식 공지 ↗"}
+      };
+    }
+
+    return null;
+  }
+}
+
+class PlannerView{
+  constructor(viewModel){
+    this.vm=viewModel;
+    this.drawerDrag=null;
+    this.elements={
+      firstDate:Dom.qs("#firstDate"),
+      resetAttendance:Dom.qs("#resetAttendance"),
+      warning:Dom.qs("#warning"),
+      calendarDays:Dom.qs("#calendarDays"),
+      periodTrack:Dom.qs("#periodTrack"),
+      periodProgress:Dom.qs("#periodProgress"),
+      rewardTable:Dom.qs("#rewardTable"),
+      drawerBg:Dom.qs("#drawerBg"),
+      drawer:Dom.qs("#drawer"),
+      drawerDragHandle:Dom.qs("#drawerDragHandle"),
+      closeDrawer:Dom.qs("#closeDrawer"),
+      drawerEyebrow:Dom.qs("#dEyebrow"),
+      drawerTitle:Dom.qs("#dTitle"),
+      drawerDate:Dom.qs("#dDate"),
+      drawerContent:Dom.qs("#dContent"),
+      metrics:{
+        finalSix:Dom.qs("#mFinalSix"),
+        wpTotal:Dom.qs("#mWpTotal"),
+        baseWp:Dom.qs("#mBaseWp"),
+        pcWp:Dom.qs("#mPcWp")
+      }
+    };
+  }
+
+  init(){
+    this.bindEvents();
+    this.renderRewardTable(this.vm.rewardRows());
+    this.refresh();
+  }
+
+  bindEvents(){
+    this.elements.firstDate.addEventListener("change",()=>this.refresh());
+    this.elements.resetAttendance.addEventListener("click",()=>this.resetAttendance());
+    this.elements.closeDrawer.addEventListener("click",()=>this.closeDrawer());
+    this.elements.drawerBg.addEventListener("click",()=>this.closeDrawer());
+    this.elements.drawerDragHandle.addEventListener("pointerdown",event=>this.startDrawerDrag(event));
+    this.elements.drawerDragHandle.addEventListener("pointermove",event=>this.moveDrawerDrag(event));
+    this.elements.drawerDragHandle.addEventListener("pointerup",event=>this.endDrawerDrag(event));
+    this.elements.drawerDragHandle.addEventListener("pointercancel",event=>this.endDrawerDrag(event,true));
+    document.addEventListener("keydown",event=>{if(event.key==="Escape") this.closeDrawer()});
+  }
+
+  readInput(){
+    return {firstDate:this.elements.firstDate.value};
+  }
+
+  refresh(){
+    const state=this.vm.update(this.readInput());
+    this.applyNormalizedInput(state.input);
+    this.render(state);
+  }
+
+  resetAttendance(){
+    const state=this.vm.resetAttendance();
+    this.applyNormalizedInput(state.input);
+    this.render(state);
+    this.closeDrawer();
+  }
+
+  applyNormalizedInput(input){
+    if(this.elements.firstDate.value!==input.firstDate) this.elements.firstDate.value=input.firstDate;
+  }
+
+  render(state){
+    this.renderSummary(state.summary);
+    this.renderWarning(state.warning);
+    this.renderCalendar(state.calendarCells,state.calendarProgress);
+  }
+
+  renderSummary(summary){
+    this.elements.metrics.finalSix.textContent=summary.finalSix;
+    this.elements.metrics.wpTotal.textContent=summary.wpTotal;
+    this.elements.metrics.baseWp.textContent=summary.baseWp;
+    this.elements.metrics.pcWp.textContent=summary.pcWp;
+  }
+
+  renderWarning(message){
+    this.elements.warning.classList.toggle("show",Boolean(message));
+    this.elements.warning.textContent=message;
+  }
+
+  renderCalendar(cells,progress){
+    const percent=progress.total?progress.value/progress.total*100:0;
+    this.elements.periodProgress.style.width=`${percent}%`;
+    this.elements.periodTrack.setAttribute("aria-valuenow",String(progress.value));
+    this.elements.periodTrack.setAttribute("aria-valuetext",`${progress.value} / ${progress.total}회 출석`);
+    this.elements.calendarDays.innerHTML="";
+    for(const cell of cells){
+      if(cell.type==="blank"){
+        this.elements.calendarDays.appendChild(Dom.make("div","cell blank"));
+        continue;
+      }
+
+      const boundaries=`${cell.eventStart?" event-start":""}${cell.eventEnd?" event-end":""}`;
+      const fixedEvent=cell.fixedPcEvent?" fixed-pc-event":"";
+      const pcEventBounds=`${cell.pcEventStart?" pc-event-start":""}${cell.pcEventEnd?" pc-event-end":""}`;
+      const button=Dom.make("button",`cell ${cell.status}${boundaries}${fixedEvent}${pcEventBounds}`);
+      button.type="button";
+      button.innerHTML=this.calendarCellMarkup(cell);
+      if(!cell.disabled) button.addEventListener("click",()=>this.openDrawer(cell.date));
+      this.elements.calendarDays.appendChild(button);
+    }
+  }
+
+  calendarCellMarkup(cell){
+    const badges=cell.badges.map(badge=>`<span class="tag ${Html.escape(badge.kind)}">${Html.escape(badge.text)}</span>`).join("");
+    const attendance=cell.calendarReward?this.calendarAttendanceMarkup(cell.calendarReward):`<div class="daytitle">${Html.escape(cell.title)}</div>`;
+    return `<div class="date"><span>${Html.escape(cell.dateLabel)}</span></div>
+      ${attendance}<div class="badges">${badges}</div>`;
+  }
+
+  calendarAttendanceMarkup(reward){
+    const icon=reward.iconUrl
+      ?`<img src="${Html.escape(reward.iconUrl)}" alt="${Html.escape(reward.name)} 아이콘" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true" onerror="this.style.display='none'">`
+      :"";
+    return `<span class="attendance-stamp" aria-label="출석 완료">✓</span>
+      <div class="attendance-reward"><span class="calendar-reward-icon"><span class="fallback">${Html.escape(reward.fallback)}</span>${icon}</span></div>
+      <div class="calendar-reward-name">${Html.escape(reward.name)}</div>`;
+  }
+
+  renderRewardTable(rows){
+    this.elements.rewardTable.innerHTML=`<div class="rewardrow head"><div>회차</div><div class="icon">아이콘</div><div>기본 보상</div><div class="wp">기본 WP</div><div class="pcwp">PC방 보너스</div></div>`;
+    for(const row of rows){
+      const element=Dom.make("div","rewardrow");
+      element.innerHTML=`<div>${row.round}회</div>
+        <div class="icon"><div class="reward-icon"><span class="fallback">${Html.escape(row.fallback)}</span>${row.iconUrl?`<img src="${Html.escape(row.iconUrl)}" alt="${Html.escape(row.item.name)} 아이콘" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true" onerror="this.style.display='none'">`:""}</div></div>
+        <div>${Html.escape(row.item.name)}</div><div class="wp">${row.item.wp}</div><div class="pcwp">+${row.item.wp} WP</div>`;
+      this.elements.rewardTable.appendChild(element);
+    }
+  }
+
+  openDrawer(date){
+    this.clearDrawerDrag();
+    this.renderDrawer(date);
+    this.elements.drawerBg.classList.add("open");
+    this.elements.drawer.classList.add("open");
+  }
+
+  renderDrawer(date){
+    const detail=this.vm.dayDetail(date);
+    this.elements.drawerEyebrow.textContent=detail.eyebrow;
+    this.elements.drawerTitle.textContent=detail.title;
+    this.elements.drawerDate.textContent=detail.dateText;
+    this.elements.drawerContent.innerHTML=this.drawerMarkup(detail);
+    const redrawDrawer=state=>{
+      this.applyNormalizedInput(state.input);
+      this.render(state);
+      this.renderDrawer(date<this.vm.plan.input.firstDate?this.vm.plan.input.firstDate:date);
+    };
+    const attendanceToggle=Dom.qs("[data-attendance-toggle]",this.elements.drawerContent);
+    if(attendanceToggle){
+      attendanceToggle.addEventListener("change",()=>{
+        redrawDrawer(this.vm.toggleAttendance(date));
+      });
+    }
+    const pcAttendanceToggle=Dom.qs("[data-pc-attendance-toggle]",this.elements.drawerContent);
+    if(pcAttendanceToggle) pcAttendanceToggle.addEventListener("change",()=>redrawDrawer(this.vm.togglePcAttendance(date)));
+  }
+
+  closeDrawer(){
+    this.clearDrawerDrag();
+    this.elements.drawerBg.classList.remove("open");
+    this.elements.drawer.classList.remove("open");
+  }
+
+  startDrawerDrag(event){
+    if(event.isPrimary===false || !this.elements.drawer.classList.contains("open")) return;
+    if(event.pointerType==="mouse" && event.button!==0) return;
+
+    this.drawerDrag={pointerId:event.pointerId,startY:event.clientY,distance:0,startTime:performance.now()};
+    this.elements.drawer.classList.add("dragging");
+    this.elements.drawerDragHandle.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  moveDrawerDrag(event){
+    const drag=this.drawerDrag;
+    if(!drag || event.pointerId!==drag.pointerId) return;
+
+    drag.distance=Math.max(0,event.clientY-drag.startY);
+    this.elements.drawer.style.setProperty("--drawer-drag-offset",`${drag.distance}px`);
+  }
+
+  endDrawerDrag(event,cancelled=false){
+    const drag=this.drawerDrag;
+    if(!drag || event.pointerId!==drag.pointerId) return;
+
+    if(this.elements.drawerDragHandle.hasPointerCapture(event.pointerId)) this.elements.drawerDragHandle.releasePointerCapture(event.pointerId);
+    const drawerHeight=this.elements.drawer.getBoundingClientRect().height;
+    const velocity=drag.distance/Math.max(1,performance.now()-drag.startTime);
+    const shouldClose=!cancelled && (drag.distance>=drawerHeight*.24 || (drag.distance>=96 && velocity>=.85));
+    this.clearDrawerDrag();
+    if(shouldClose) this.closeDrawer();
+  }
+
+  clearDrawerDrag(){
+    this.drawerDrag=null;
+    this.elements.drawer.classList.remove("dragging");
+    this.elements.drawer.style.removeProperty("--drawer-drag-offset");
+  }
+
+  drawerMarkup(detail){
+    let markup=this.attendanceToggleMarkup(detail.attendanceControl);
+    markup+=this.pcAttendanceToggleMarkup(detail.pcAttendanceControl);
+    if(detail.attendance){
+      markup+=`<div class="block"><h4>${Html.escape(detail.attendance.heading)}</h4>
+        ${this.rewardDetailMarkup(detail.attendance.reward)}
+        ${detail.attendance.rows.map(row=>this.lineMarkup(row.label,row.value,row.locked)).join("")}
+      </div>`;
+    }
+
+    if(detail.weekend?.mode==="selected") markup+=this.selectedWeekendMarkup(detail.weekend);
+    if(detail.weekend?.mode==="muted") markup+=`<div class="block"><h4>${Html.escape(detail.weekend.heading)}</h4><div class="mutedbox">${Html.escape(detail.weekend.message)}</div></div>`;
+    if(detail.officialLink) markup+=this.linkMarkup(detail.officialLink);
+    return markup;
+  }
+
+  attendanceToggleMarkup(control){
+    const checked=control.checked?" checked":"";
+    const disabled=control.disabled?" disabled":"";
+    return `<div class="attendance-toggle"><div><b>이 날짜 출석</b></div>
+      <input type="checkbox" data-attendance-toggle aria-label="이 날짜 출석"${checked}${disabled}></div>`;
+  }
+
+  pcAttendanceToggleMarkup(control){
+    const checked=control.checked?" checked":"";
+    const disabled=control.disabled?" disabled":"";
+    return `<div class="attendance-toggle"><div><b>PC방 출석</b></div>
+      <input type="checkbox" data-pc-attendance-toggle aria-label="PC방 출석"${checked}${disabled}></div>`;
+  }
+
+  selectedWeekendMarkup(weekend){
+    return `<div class="block"><h4>${Html.escape(weekend.heading)}</h4>
+      <div class="skin">
+        <img class="${Html.escape(weekend.skin.imageClass)}" src="${Html.escape(weekend.skin.imageUrl)}" alt="${Html.escape(weekend.skin.name)}"
+          onerror="this.style.display='none';this.nextElementSibling.insertAdjacentHTML('afterbegin','<div style=&quot;color:var(--yellow);font-size:9px;margin-bottom:5px&quot;>이미지 표시가 제한됐어요.</div>')">
+        <div class="caption"><b>${Html.escape(weekend.skin.name)}</b><span>PC방 접속 보상 스킨</span></div>
+      </div>
+      ${weekend.rewards.map(reward=>this.rewardDetailMarkup(reward)).join("")}
+      ${this.linkMarkup(weekend.officialLink)}
+      </div>`;
+  }
+
+  lineMarkup(label,value,locked=false){
+    return `<div class="line${locked?" locked":""}"><span>${Html.escape(label)}</span><span>${Html.escape(value)}</span></div>`;
+  }
+
+  rewardDetailMarkup(reward){
+    return `<div class="reward-detail">
+      <div class="reward-left">${this.rewardIconMarkup(reward)}<div class="copy"><small>${Html.escape(reward.label)}</small><b>${Html.escape(reward.itemName)}</b></div></div>
+      <div class="reward-value">${Html.escape(reward.value||"")}</div>
+    </div>`;
+  }
+
+  rewardIconMarkup(reward){
+    if(reward.imageUrl){
+      return `<span class="mini-reward-icon skin-thumb"><span class="fallback">SKIN</span><img src="${Html.escape(reward.imageUrl)}" alt="${Html.escape(reward.itemName)}" onerror="this.style.display='none'"></span>`;
+    }
+
+    const url=AppConfig.icons[reward.type]||"";
+    const fallback=AppConfig.fallbackLabels[reward.type]||"ITEM";
+    return `<span class="mini-reward-icon"><span class="fallback">${Html.escape(fallback)}</span>${url?`<img src="${Html.escape(url)}" alt="${Html.escape(reward.itemName)}" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true" onerror="this.style.display='none'">`:""}</span>`;
+  }
+
+  linkMarkup(link){
+    return `<a class="official" href="${Html.escape(link.href)}" target="_blank" rel="noopener noreferrer">${Html.escape(link.label)}</a>`;
+  }
+}
+
+new PlannerView(new PlannerViewModel(AttendanceModel)).init();
+</script>
+</body>
+</html>

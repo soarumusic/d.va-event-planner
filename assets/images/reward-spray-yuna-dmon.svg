@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Yuna D.Mon spray</title>
+  <rect width="96" height="96" rx="16" fill="#182032"/>
+  <path d="M18 30 35 21l11 8 14-13 7 19 14 4-9 14 6 18-21-3-13 12-7-17-20-8 12-11z" fill="#c965ff"/>
+  <path d="m22 55 19-13 6 7 17-15 8 9-19 15-6-7-17 12z" fill="#70e4ff"/>
+  <path d="m30 75 37-37 5 5-37 37z" fill="#f0f7ff"/>
+  <text x="48" y="84" fill="#f0f7ff" font-family="Arial, sans-serif" font-size="12" font-weight="900" text-anchor="middle">D.MON</text>
+</svg>
