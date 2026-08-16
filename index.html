@@ -45,48 +45,53 @@ body{
   line-height:1.55;transition:background .18s,color .18s;
 }
 button,input,summary{font:inherit}button{color:inherit}a{color:inherit}
-.app{max-width:1180px;margin:0 auto;padding:38px 26px 84px}
-.topbar{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-bottom:46px}
+.app{max-width:1260px;margin:0 auto;padding:46px 32px 96px}
+.topbar{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-bottom:54px}
 .top-actions{display:flex;align-items:center;gap:14px}
 .source-links{display:flex;gap:10px;flex-wrap:wrap}
-.source-links a{font-size:11px;color:var(--muted);text-decoration:none}
+.source-links a{font-size:12px;color:var(--muted);text-decoration:none}
 .source-links a:hover{color:var(--text)}
-.hero{border-top:3px solid var(--ow-orange);padding-top:22px}
-.kicker{color:var(--ow-orange-strong);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
-h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.055em;margin:10px 0 16px;max-width:880px;word-break:keep-all}
-.intro{max-width:820px;color:var(--muted);font-size:14px;margin:0 0 8px;word-break:keep-all}
-.fan-notice{margin:0 0 26px;color:var(--faint);font-size:10px;line-height:1.5}
+.hero{border-top:3px solid var(--ow-orange);padding-top:26px}
+.kicker{color:var(--ow-orange-strong);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.08;letter-spacing:0;margin:12px 0 18px;max-width:960px;word-break:keep-all}
+.intro{max-width:900px;color:var(--muted);font-size:16px;margin:0 0 18px;word-break:keep-all}
 .controls{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:var(--surface);padding:10px;border-radius:var(--radius)
+  background:var(--surface);padding:12px;border-radius:var(--radius)
 }
-.field{display:flex;flex:1;flex-direction:column;gap:6px;max-width:360px;min-width:0;padding:8px 10px}
-.field label.label{font-size:10px;color:var(--muted);font-weight:750}
+.field{display:flex;flex:1;flex-direction:column;gap:7px;max-width:420px;min-width:0;padding:9px 12px}
+.field label.label{font-size:11px;color:var(--muted);font-weight:750}
 .field input[type="date"]{
   width:100%;background:var(--input);border:0;border-bottom:1px solid var(--line);color:var(--text);
-  padding:8px 2px;outline:none
+  padding:10px 2px;outline:none;font-size:15px
 }
 .field input:focus{border-color:var(--ow-orange)}
-.reset-attendance{
-  flex:0 0 auto;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;color:var(--muted);
-  cursor:pointer;font-size:10px;font-weight:800;padding:8px 10px
+.attendance-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.auto-place{
+  flex:0 0 auto;min-width:106px;min-height:48px;background:var(--ow-orange);border:1px solid var(--ow-orange);border-radius:7px;color:#fff;
+  cursor:pointer;font-size:13px;font-weight:900;padding:11px 17px
 }
-.reset-attendance:hover{background:var(--surface-3);color:var(--text)}
+.auto-place:hover{background:var(--ow-orange-strong);border-color:var(--ow-orange-strong)}
+.reset-attendance{
+  flex:0 0 auto;min-width:76px;min-height:48px;background:var(--surface-3);border:1px solid var(--line);border-radius:7px;color:var(--text);
+  cursor:pointer;font-size:13px;font-weight:850;padding:11px 15px
+}
+.reset-attendance:hover{background:var(--tile-hover);border-color:var(--faint)}
 .notice{display:none;margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--yellow-bg);color:var(--yellow);font-size:11px}
 .notice.show{display:block}
 .summary{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin:16px 0 42px;background:var(--surface);
+  display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin:20px 0 48px;background:var(--surface);
   border-radius:var(--radius);overflow:hidden
 }
-.metric{padding:16px 17px;position:relative}
-.metric+.metric:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line)}
-.metric .label{font-size:10px;color:var(--muted);margin-bottom:5px}
-.metric .value{font-weight:800;font-size:20px;letter-spacing:-.025em}
+.metric{padding:19px 20px;position:relative}
+.metric+.metric:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:var(--line)}
+.metric .label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.metric .value{font-weight:800;font-size:24px;letter-spacing:0}
 .metric .value.wp-total{display:flex;align-items:baseline;gap:7px}
-.wp-breakdown{color:var(--faint);font-size:10px;font-weight:700;letter-spacing:0;white-space:nowrap}
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:34px 0 12px}
-.section-head h2{font-size:20px;letter-spacing:-.025em;margin:0}
-.calendar-pc-event-legend{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;font-weight:750;line-height:1}
+.wp-breakdown{color:var(--faint);font-size:11px;font-weight:700;letter-spacing:0;white-space:nowrap}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:40px 0 14px}
+.section-head h2{font-size:24px;letter-spacing:0;margin:0}
+.calendar-pc-event-legend{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;font-weight:750;line-height:1}
 .calendar-pc-event-legend i{display:block;width:25px;height:13px;border:1px solid rgba(240,100,20,.18);border-radius:5px;background:var(--pc-event-bg)}
 .tag{display:inline-flex;align-items:center;gap:4px;border-radius:4px;padding:3px 7px;font-size:9px;font-weight:750}
 .tag.home{background:var(--blue-bg);color:var(--blue)}
@@ -94,18 +99,19 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.055em;margin
 .tag.skip{background:var(--surface-2);color:var(--muted)}
 .tag.good{background:var(--green-bg);color:var(--green)}
 .tag.event{background:var(--ow-orange-soft);color:var(--ow-orange-strong)}
-.calendar-wrap{background:var(--surface);border-radius:var(--radius);padding:10px}
-.calendar-period{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:3px 4px 12px;font-size:9px;color:var(--muted)}
-.calendar-period b{color:var(--text);font-size:10px}.period-track{height:4px;background:var(--surface-3);border-radius:999px;overflow:hidden}
+.calendar-wrap{background:var(--surface);border-radius:var(--radius);padding:12px}
+.calendar-period{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:20px 5px 14px;font-size:10px;color:var(--muted)}
+.calendar-period b{color:var(--text);font-size:11px}.period-track{position:relative;height:5px;background:var(--surface-3);border-radius:999px}
 .period-progress{display:block;width:0;height:100%;border-radius:inherit;background:var(--ow-orange);transition:width .2s ease}
+.period-label{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--muted);font-size:9px;font-weight:800;line-height:1}
 .calendar-wrap{--calendar-gap:5px}
 .weekdays,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--calendar-gap)}
 .weekdays{margin-bottom:5px}
-.weekdays div{padding:7px 5px;font-size:9px;color:var(--faint);text-align:center;font-weight:700}
+.weekdays div{padding:8px 5px;font-size:10px;color:var(--faint);text-align:center;font-weight:700}
 .weekdays .sun{color:var(--weekend-red)}
 .weekdays .sat{color:var(--blue)}
 .cell{
-  appearance:none;border:0;position:relative;min-height:118px;padding:9px;border-radius:8px;
+  appearance:none;border:0;position:relative;min-height:132px;padding:10px;border-radius:8px;
   background:var(--tile);cursor:pointer;text-align:center;transition:background .12s,transform .12s
 }
 .cell:hover:not(.blank){background:var(--tile-hover);transform:translateY(-1px)}
@@ -119,24 +125,24 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.055em;margin
 .cell.event-start:before{left:0}.cell.event-end:after{right:0}
 .cell.skip{opacity:.62}
 .cell.skip .daytitle{color:var(--faint)}
-.date{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;align-items:center;font-size:13px;font-weight:850;line-height:1.1;color:var(--text)}
-.attendance-reward{display:flex;justify-content:center;align-items:center;min-height:30px;margin-top:25px}
-.attendance-stamp{position:absolute;top:8px;left:8px;z-index:2;display:grid;place-items:center;width:22px;height:22px;border:2px solid #79b82a;border-radius:50%;background:transparent;color:#79b82a;font-size:13px;font-weight:900;line-height:1}
-.calendar-reward-icon{width:30px;height:30px;border-radius:6px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative}
+.date{position:absolute;top:11px;left:0;right:0;display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:850;line-height:1.1;color:var(--text)}
+.attendance-reward{display:flex;justify-content:center;align-items:center;min-height:34px;margin-top:29px}
+.attendance-stamp{position:absolute;top:9px;left:9px;z-index:2;display:grid;place-items:center;width:24px;height:24px;border:2px solid #79b82a;border-radius:50%;background:transparent;color:#79b82a;font-size:14px;font-weight:900;line-height:1}
+.calendar-reward-icon{width:34px;height:34px;border-radius:6px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative}
 .calendar-reward-icon img{width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:2}
 .calendar-reward-icon .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:8px;font-weight:900;color:var(--muted)}
 .fallback[hidden]{display:none!important}
-.calendar-reward-name{font-size:9px;color:var(--muted);margin-top:4px;line-height:1.3;text-align:center}
-.daytitle{font-size:11px;font-weight:750;margin-top:31px;line-height:1.35;text-align:center}
-.cell .badges{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:8px}.cell .tag{padding:2px 5px;font-size:8px}
-details.rewards{margin-top:34px;background:var(--surface);border-radius:var(--radius);overflow:hidden}
+.calendar-reward-name{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.35;text-align:center}
+.daytitle{font-size:12px;font-weight:750;margin-top:34px;line-height:1.35;text-align:center}
+.cell .badges{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:9px}.cell .tag{padding:3px 6px;font-size:9px}
+details.rewards{margin-top:40px;background:var(--surface);border-radius:var(--radius);overflow:hidden}
 details.rewards>summary{
   list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:15px 16px;font-size:13px;font-weight:800
+  padding:18px 20px;font-size:15px;font-weight:800
 }
 details.rewards>summary::-webkit-details-marker{display:none}
 .summary-copy{display:flex;flex-direction:column;gap:2px}
-.summary-copy small{font-weight:500;color:var(--muted);font-size:9px}
+.summary-copy small{font-weight:500;color:var(--muted);font-size:10px}
 .chevron{position:relative;flex:0 0 20px;width:20px;height:20px;color:var(--muted)}
 .chevron:before,.chevron:after{content:"";position:absolute;top:9px;width:9px;height:2px;border-radius:999px;background:currentColor;transition:transform .16s ease}
 .chevron:before{left:2px;transform:rotate(45deg)}
@@ -144,14 +150,14 @@ details.rewards>summary::-webkit-details-marker{display:none}
 details[open] .chevron:before{transform:rotate(-45deg)}
 details[open] .chevron:after{transform:rotate(45deg)}
 .rewardtable{border-top:1px solid var(--line)}
-.rewardrow{display:grid;grid-template-columns:54px 44px 1fr 78px 104px;align-items:center;min-height:50px;font-size:11px}
+.rewardrow{display:grid;grid-template-columns:62px 62px 1fr 88px 116px;align-items:center;min-height:58px;font-size:12px}
 .rewardrow+.rewardrow{border-top:1px solid var(--line)}
-.rewardrow>div{padding:8px 10px}
-.rewardrow .icon{display:flex;align-items:center;white-space:nowrap}
-.rewardrow.head{background:var(--surface-2);font-size:9px;color:var(--muted);font-weight:700}
+.rewardrow>div{padding:10px 12px}
+.rewardrow .icon{display:grid;place-items:center;white-space:nowrap}
+.rewardrow.head{background:var(--surface-2);font-size:10px;color:var(--muted);font-weight:700}
 .rewardrow .wp{text-align:right}.rewardrow .pcwp{text-align:right;color:var(--ow-orange-strong)}
 .reward-icon{
-  width:34px;height:34px;border-radius:6px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative
+  inline-size:38px;block-size:38px;aspect-ratio:1;border-radius:7px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative
 }
 .reward-icon img{width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:2}
 .reward-icon .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--muted)}
@@ -199,22 +205,23 @@ details[open] .chevron:after{transform:rotate(45deg)}
 .skin .caption{padding:10px 12px}.skin .caption b{font-size:12px;display:block}.skin .caption span,.skin .caption a{font-size:9px;color:var(--muted)}
 .mutedbox{background:var(--surface);border-radius:6px;padding:10px 12px;font-size:10px;color:var(--muted);margin-top:10px}
 .drawer a.official{display:inline-block;margin-top:14px;font-size:10px;text-decoration:none;color:var(--ow-orange-strong)}
-.footer{margin-top:34px;font-size:9px;color:var(--faint);border-top:1px solid var(--line);padding-top:14px;line-height:1.7}
+.footer{margin-top:40px;font-size:10px;color:var(--faint);border-top:1px solid var(--line);padding-top:16px;line-height:1.75}
 .footer span{display:block}.footer a{color:var(--muted);text-decoration:none}.footer a:hover{color:var(--text);text-decoration:underline}
 @media(max-width:900px){
   .summary{grid-template-columns:repeat(2,1fr)}
-  .cell{min-height:104px}
+  .cell{min-height:112px}
 }
 @media(max-width:680px){
-  .app{padding:22px 10px 54px}.topbar{display:none}.source-links{display:none}
-  h1{font-size:34px}.intro{font-size:12px}.controls{padding:6px}
+  .app{padding:24px 12px 60px}.topbar{display:none}.source-links{display:none}
+  h1{font-size:36px}.intro{font-size:13px}.controls{padding:8px}
+  .attendance-actions{gap:6px}.auto-place{min-width:88px;padding-inline:11px}.reset-attendance{min-width:62px;padding-inline:10px}
   .summary{grid-template-columns:repeat(2,1fr);margin-bottom:30px}
-  .metric{padding:12px}.metric .value{font-size:17px}.metric .value.wp-total{gap:4px}.wp-breakdown{font-size:8px}
-  .metric+.metric:before{left:0;right:auto;top:12px;bottom:12px;width:1px;height:auto}
-  .calendar-wrap{--calendar-gap:3px;padding:6px}.calendar-period{gap:7px;padding:3px 3px 9px;font-size:8px}.calendar-period b{font-size:9px}.weekdays div{padding:5px 1px;font-size:8px}
-  .cell{min-height:82px;padding:6px;border-radius:6px}.daytitle{font-size:9px;margin-top:20px}
+  .metric{padding:14px}.metric .value{font-size:19px}.metric .value.wp-total{gap:4px}.wp-breakdown{font-size:9px}
+  .metric+.metric:before{left:0;right:auto;top:14px;bottom:14px;width:1px;height:auto}
+  .calendar-wrap{--calendar-gap:3px;padding:8px}.calendar-period{gap:7px;padding:18px 3px 10px;font-size:9px}.calendar-period b{font-size:10px}.period-label{bottom:8px;font-size:8px}.weekdays div{padding:6px 1px;font-size:9px}
+  .cell{min-height:90px;padding:6px;border-radius:6px}.daytitle{font-size:10px;margin-top:22px}
   .cell.event-start:before,.cell.event-end:after{top:6px;bottom:6px;width:2px}
-  .date{top:6px;font-size:10px}.attendance-reward{min-height:20px;margin-top:20px}.attendance-stamp{top:6px;left:6px;width:17px;height:17px;border-width:1px;font-size:10px}.calendar-reward-icon{width:20px;height:20px;border-radius:4px}.calendar-reward-icon img{padding:2px}.calendar-reward-icon .fallback{font-size:6px}.calendar-reward-name{display:none}.cell .tag{font-size:7px;padding:2px 3px}.cell .badges{gap:2px;margin-top:5px}
+  .date{top:7px;left:22px;right:2px;justify-content:flex-end;font-size:10px}.attendance-reward{min-height:22px;margin-top:22px}.attendance-stamp{top:6px;left:3px;width:17px;height:17px;border-width:1px;font-size:10px}.calendar-reward-icon{width:22px;height:22px;border-radius:4px}.calendar-reward-icon img{padding:2px}.calendar-reward-icon .fallback{font-size:6px}.calendar-reward-name{display:none}.cell .tag{font-size:7px;padding:2px 3px}.cell .badges{gap:2px;margin-top:6px}
   .calendar-pc-event-legend{gap:5px;font-size:9px}.calendar-pc-event-legend i{width:21px;height:11px;border-radius:4px}
   .rewardrow{grid-template-columns:38px 40px 1fr 48px 62px;font-size:9px}.rewardrow>div{padding:6px 5px}
   .reward-icon{width:28px;height:28px}.rewardrow.head{font-size:8px}
@@ -229,6 +236,9 @@ details[open] .chevron:after{transform:rotate(45deg)}
   .drawer-drag-handle:before{content:"";position:absolute;top:12px;left:50%;width:38px;height:4px;border-radius:99px;background:var(--surface-3);transform:translateX(-50%)}
   .drawer.dragging .drawer-drag-handle{cursor:grabbing}
   .drawer .eyebrow{margin-top:18px}.drawer h3{font-size:22px}
+}
+@media(max-width:360px){
+  .controls{flex-wrap:wrap}.field{flex-basis:100%;max-width:none}.attendance-actions{width:100%}.attendance-actions button{flex:1}
 }
 </style>
 </head>
@@ -247,10 +257,9 @@ details[open] .chevron:after{transform:rotate(45deg)}
     <div class="kicker">OVERWATCH EVENT PLAN</div>
     <h1>출석 이벤트 플래너</h1>
     <p class="intro">
-      오버워치 [D.Va와 함께, 오픈 이벤트 시작!] 이벤트 보상을 극대화하기위해 16~21회차 출석을 PC방 이벤트 6일에 맞춰주는 일정표예요.<br>
-      첫 출석일만 입력하면 마지막 6회차가 PC방 이벤트 날짜에 맞도록 자동으로 배치해요.
+      오버워치 [D.Va와 함께, 오픈 이벤트 시작!] 이벤트 보상을 극대화하기위해 16~21회차 출석을 PC방 이벤트 6일에 맞춰주는 일정표입니다.<br>
+      첫 출석일을 입력하고 자동배치를 누르면 마지막 6회차가 PC방 이벤트 날짜에 맞도록 자동으로 배치됩니다.
     </p>
-    <p class="fan-notice" role="note">비공식 팬메이드 도구 · Blizzard Entertainment 및 Nexon Korea와 제휴하지 않습니다.</p>
   </section>
 
   <div class="controls">
@@ -258,7 +267,10 @@ details[open] .chevron:after{transform:rotate(45deg)}
       <label class="label" for="firstDate">1회차 첫 출석일</label>
       <input id="firstDate" type="date" min="2026-08-12" max="2026-09-15" value="2026-08-12">
     </div>
-    <button id="resetAttendance" class="reset-attendance" type="button">초기화</button>
+    <div class="attendance-actions">
+      <button id="autoPlace" class="auto-place" type="button">자동 배치</button>
+      <button id="resetAttendance" class="reset-attendance" type="button">초기화</button>
+    </div>
   </div>
 
   <div id="warning" class="notice"></div>
@@ -276,7 +288,7 @@ details[open] .chevron:after{transform:rotate(45deg)}
   </div>
   <div class="calendar-wrap">
     <div class="calendar-period" aria-label="이벤트 기간: 2026년 8월 12일 시작, 9월 15일 종료">
-      <span><b>08.12</b> 이벤트 시작</span><span class="period-track" id="periodTrack" role="progressbar" aria-label="출석 진행률" aria-valuemin="0" aria-valuemax="21"><span class="period-progress" id="periodProgress"></span></span><span><b>09.15</b> 이벤트 종료</span>
+      <span><b>08.12</b> 이벤트 시작</span><span class="period-track" id="periodTrack" role="progressbar" aria-label="출석 진행률" aria-valuemin="0" aria-valuemax="21"><span class="period-progress" id="periodProgress"></span><span class="period-label" id="periodLabel">0/21</span></span><span><b>09.15</b> 이벤트 종료</span>
     </div>
     <div class="weekdays"><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div><div class="sun">일</div></div>
     <div class="days" id="calendarDays"></div>
@@ -315,7 +327,7 @@ const WEEKEND_SKIN_THUMBNAILS=Object.freeze({
   w1:"./assets/skins/mauga-aloha-fordfe-face.png",
   w2:"./assets/skins/lucio-urban-hopper-face.png"
 });
-const ICONS={"loot":"./assets/icons/loot-box-ow2.png","epic":"./assets/icons/epic-loot-box.png","legendary":"./assets/icons/legendary-loot-box.png","credits":"./assets/icons/credits.svg","battlepass":"./assets/icons/battle-pass-icon.png","prism":"./assets/icons/mythic-prism.png","playericon":"./assets/icons/player-icon-fetch.png","spray":"./assets/icons/reward-spray-yuna-dmon.png","charm":"./assets/icons/reward-charm-beast-sword.png","skin":"./assets/icons/dva-taegeukgi-face.png","namecard":"./assets/icons/reward-namecard-beast-sortie.svg"};
+const ICONS={"loot":"./assets/icons/loot-box-ow2.png","epic":"./assets/icons/epic-loot-box.png","legendary":"./assets/icons/legendary-loot-box.png","credits":"./assets/icons/credits.svg","battlepass":"./assets/icons/battle-pass-icon.png","prism":"./assets/icons/mythic-prism.png","playericon":"./assets/icons/player-icon-fetch.png","spray":"./assets/icons/reward-spray-yuna-dmon.png","charm":"./assets/icons/reward-charm-beast-sword.png","skin":"./assets/icons/dva-taegeukgi-face.png","namecard":"./assets/icons/reward-namecard-beast-sortie.png"};
 const SOURCE={dva:"https://overwatch.nexon.com/news/event/708/%EC%88%98%EC%A0%95-%EB%9F%B0%EC%B9%AD-%EA%B8%B0%EB%85%90-d-va%EC%99%80-%ED%95%A8%EA%BB%98-%EC%98%A4%ED%94%88-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%8B%9C%EC%9E%91-%EC%9D%B4%EB%B2%A4%ED%8A%B8-3%EC%A2%85-%EC%95%88%2525252525EB",pc:"https://overwatch.nexon.com/news/event/804/%EC%A3%BC%EB%A7%90-pc%EB%B0%A9-%EC%98%A4%EB%A9%B4-%EB%84%A5%EC%8A%A8%EC%9D%B4-%EC%8F%9C%EB%8B%A4-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%95%88%EB%82%B4",xbox:"https://www.xbox.com/ko-KR/games/store/100/9PC7VFGX7QB7"};
 
 const AppConfig=Object.freeze({
@@ -484,7 +496,7 @@ class PlannerViewModel{
     this.plan=null;
     this.attendanceOverrides={};
     this.pcAttendanceOverrides={};
-    this.attendanceTarget=null;
+    this.attendanceTarget=0;
   }
 
   update(rawInput){
@@ -492,7 +504,7 @@ class PlannerViewModel{
     if(this.plan && this.plan.input.firstDate!==input.firstDate){
       this.attendanceOverrides={};
       this.pcAttendanceOverrides={};
-      this.attendanceTarget=null;
+      this.attendanceTarget=0;
     }
     return this.recalculate(input.firstDate);
   }
@@ -508,8 +520,68 @@ class PlannerViewModel{
     return this.pageState();
   }
 
+  isAttendanceEmpty(){
+    return Boolean(this.plan) && this.plan.totals.attendanceCount===0 && this.attendanceTarget===0;
+  }
+
+  isPcEventDate(date){
+    return AppConfig.weekends.some(weekend=>weekend.dates.includes(date));
+  }
+
+  resetPcAttendanceOverrides(firstDate){
+    return Object.fromEntries(
+      AppConfig.weekends
+        .flatMap(weekend=>weekend.dates)
+        .filter(date=>date>=firstDate && date<=AppConfig.eventEnd)
+        .map(date=>[date,false])
+    );
+  }
+
+  autoPlace(rawInput){
+    const input=this.model.normalizeInput(rawInput);
+    this.attendanceOverrides={};
+    this.pcAttendanceOverrides={};
+    this.attendanceTarget=null;
+    return this.recalculate(input.firstDate);
+  }
+
+  snapshotAttendanceOverrides(){
+    return Object.fromEntries(
+      Object.entries(this.plan.schedule)
+        .filter(([date])=>date!==this.plan.input.firstDate)
+        .map(([date,day])=>[date,Boolean(day.attend)])
+    );
+  }
+
+  removalCandidate(selectedDate){
+    return Object.entries(this.plan.schedule)
+      .filter(([date,day])=>date!==selectedDate && date!==this.plan.input.firstDate && day.attend)
+      .sort(([leftDate],[rightDate])=>{
+        const pcPriority=Number(Boolean(this.plan.pcVisitMap[leftDate]))-Number(Boolean(this.plan.pcVisitMap[rightDate]));
+        return pcPriority || rightDate.localeCompare(leftDate);
+      })
+      .at(0)?.[0]||null;
+  }
+
+  removePcVisitOverride(overrides,date){
+    if(this.isPcEventDate(date)) overrides[date]=false;
+    else delete overrides[date];
+  }
+
+  beginAttendanceAt(date){
+    const firstDate=AttendanceModel.clampDate(date);
+    this.attendanceOverrides={};
+    this.pcAttendanceOverrides=this.resetPcAttendanceOverrides(firstDate);
+    this.attendanceTarget=1;
+    return this.recalculate(firstDate);
+  }
+
   toggleAttendance(date){
-    if(!this.plan || !this.plan.schedule[date]) return this.pageState();
+    if(!this.plan) return this.pageState();
+
+    if(this.isAttendanceEmpty()) return this.beginAttendanceAt(date);
+
+    if(!this.plan.schedule[date]) return this.pageState();
 
     if(date===this.plan.input.firstDate && this.plan.schedule[date].attend){
       const nextFirstDate=DateUtil.addDays(date,1);
@@ -523,16 +595,25 @@ class PlannerViewModel{
     if(date<this.plan.input.firstDate) return this.pageState();
 
     const nextAttend=!this.plan.schedule[date].attend;
-    const nextOverrides={...this.attendanceOverrides,[date]:nextAttend};
+    const nextOverrides=this.snapshotAttendanceOverrides();
     const nextPcOverrides={...this.pcAttendanceOverrides};
-    const isPcEventDate=AppConfig.weekends.some(weekend=>weekend.dates.includes(date));
-    if(!nextAttend){
-      if(isPcEventDate) nextPcOverrides[date]=false;
-      else delete nextPcOverrides[date];
-    }
     const totalRounds=AppConfig.rewards.length-1;
+    const replacingAttendance=nextAttend && this.plan.totals.attendanceCount>=totalRounds;
+
+    if(replacingAttendance){
+      const removalDate=this.removalCandidate(date);
+      if(!removalDate) return this.pageState();
+      nextOverrides[removalDate]=false;
+      this.removePcVisitOverride(nextPcOverrides,removalDate);
+    }
+
+    nextOverrides[date]=nextAttend;
+    if(!nextAttend){
+      this.removePcVisitOverride(nextPcOverrides,date);
+    }
     const availableCount=DateUtil.range(this.plan.input.firstDate,AppConfig.eventEnd).filter(item=>nextOverrides[item]!==false).length;
-    const nextTarget=Math.max(0,Math.min(totalRounds,availableCount,this.attendanceTarget+(nextAttend?1:-1)));
+    const targetDelta=nextAttend?(replacingAttendance?0:1):-1;
+    const nextTarget=Math.max(0,Math.min(totalRounds,availableCount,this.attendanceTarget+targetDelta));
     const forcedAttendCount=Object.values(nextOverrides).filter(value=>value===true).length;
     if(nextAttend && forcedAttendCount>nextTarget) return this.pageState();
 
@@ -547,12 +628,7 @@ class PlannerViewModel{
 
     const firstDate=this.plan.input.firstDate;
     this.attendanceOverrides={};
-    this.pcAttendanceOverrides=Object.fromEntries(
-      AppConfig.weekends
-        .flatMap(weekend=>weekend.dates)
-        .filter(date=>date>=firstDate && date<=AppConfig.eventEnd)
-        .map(date=>[date,false])
-    );
+    this.pcAttendanceOverrides=this.resetPcAttendanceOverrides(firstDate);
     this.attendanceTarget=0;
     return this.recalculate(firstDate);
   }
@@ -602,7 +678,7 @@ class PlannerViewModel{
 
   dayCell(date){
     const parsed=DateUtil.parse(date);
-    const before=date<this.plan.input.firstDate;
+    const before=date<this.plan.input.firstDate && !this.isAttendanceEmpty();
     const schedule=this.plan.schedule[date];
     const visit=this.plan.pcVisitMap[date];
     const eventWeekend=AppConfig.weekends.find(weekend=>weekend.dates.includes(date));
@@ -707,11 +783,13 @@ class PlannerView{
     this.drawerDrag=null;
     this.elements={
       firstDate:Dom.qs("#firstDate"),
+      autoPlace:Dom.qs("#autoPlace"),
       resetAttendance:Dom.qs("#resetAttendance"),
       warning:Dom.qs("#warning"),
       calendarDays:Dom.qs("#calendarDays"),
       periodTrack:Dom.qs("#periodTrack"),
       periodProgress:Dom.qs("#periodProgress"),
+      periodLabel:Dom.qs("#periodLabel"),
       rewardTable:Dom.qs("#rewardTable"),
       drawerBg:Dom.qs("#drawerBg"),
       drawer:Dom.qs("#drawer"),
@@ -737,7 +815,10 @@ class PlannerView{
   }
 
   bindEvents(){
-    this.elements.firstDate.addEventListener("change",()=>this.refresh());
+    this.elements.firstDate.addEventListener("change",()=>{
+      if(this.vm.isAttendanceEmpty()) this.refresh();
+    });
+    this.elements.autoPlace.addEventListener("click",()=>this.autoPlace());
     this.elements.resetAttendance.addEventListener("click",()=>this.resetAttendance());
     this.elements.closeDrawer.addEventListener("click",()=>this.closeDrawer());
     this.elements.drawerBg.addEventListener("click",()=>this.closeDrawer());
@@ -760,6 +841,13 @@ class PlannerView{
 
   resetAttendance(){
     const state=this.vm.resetAttendance();
+    this.applyNormalizedInput(state.input);
+    this.render(state);
+    this.closeDrawer();
+  }
+
+  autoPlace(){
+    const state=this.vm.autoPlace(this.readInput());
     this.applyNormalizedInput(state.input);
     this.render(state);
     this.closeDrawer();
@@ -790,6 +878,7 @@ class PlannerView{
   renderCalendar(cells,progress){
     const percent=progress.total?progress.value/progress.total*100:0;
     this.elements.periodProgress.style.width=`${percent}%`;
+    this.elements.periodLabel.textContent=`${progress.value}/${progress.total}`;
     this.elements.periodTrack.setAttribute("aria-valuenow",String(progress.value));
     this.elements.periodTrack.setAttribute("aria-valuetext",`${progress.value} / ${progress.total}회 출석`);
     this.elements.calendarDays.innerHTML="";
