@@ -1,1071 +1,152 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<title>출석 이벤트 플래너</title>
-<style>
-:root{
-  --ow-orange:#f06414;
-  --ow-orange-soft:rgba(240,100,20,.14);
-  --ow-orange-strong:#ff7b2c;
-  --pc-event-bg:rgba(240,100,20,.075);
-  --weekend-red:#d95461;
-  --radius:10px;
-  --radius-sm:7px;
-}
-:root{
-  --bg:#0f1113;
-  --bg-2:#15181b;
-  --surface:#191c1f;
-  --surface-2:#202428;
-  --surface-3:#272b30;
-  --text:#f3f4f5;
-  --muted:#a3a8ae;
-  --faint:#71767c;
-  --line:#2a2e32;
-  --tile:#181b1e;
-  --tile-hover:#202428;
-  --input:#111315;
-  --green:#78d6a3;
-  --green-bg:rgba(61,160,105,.14);
-  --blue:#80c4e8;
-  --blue-bg:rgba(64,145,187,.14);
-  --pink:#ec8bb8;
-  --pink-bg:rgba(206,83,139,.15);
-  --yellow:#edc774;
-  --yellow-bg:rgba(197,145,38,.13);
-}
-*{box-sizing:border-box}
-html{background:var(--bg);scroll-behavior:smooth}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif;
-  line-height:1.55;transition:background .18s,color .18s;
-}
-button,input,summary{font:inherit}button{color:inherit}a{color:inherit}
-.app{max-width:1260px;margin:0 auto;padding:46px 32px 96px}
-.topbar{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-bottom:54px}
-.top-actions{display:flex;align-items:center;gap:14px}
-.source-links{display:flex;gap:10px;flex-wrap:wrap}
-.source-links a{font-size:12px;color:var(--muted);text-decoration:none}
-.source-links a:hover{color:var(--text)}
-.hero{border-top:3px solid var(--ow-orange);padding-top:26px}
-.kicker{color:var(--ow-orange-strong);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
-h1{font-size:clamp(38px,5vw,64px);line-height:1.08;letter-spacing:0;margin:12px 0 18px;max-width:960px;word-break:keep-all}
-.intro{max-width:900px;color:var(--muted);font-size:16px;margin:0 0 18px;word-break:keep-all}
-.controls{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:var(--surface);padding:12px;border-radius:var(--radius)
-}
-.field{display:flex;flex:1;flex-direction:column;gap:7px;max-width:420px;min-width:0;padding:9px 12px}
-.field label.label{font-size:11px;color:var(--muted);font-weight:750}
-.field input[type="date"]{
-  width:100%;background:var(--input);border:0;border-bottom:1px solid var(--line);color:var(--text);
-  padding:10px 2px;outline:none;font-size:15px
-}
-.field input:focus{border-color:var(--ow-orange)}
-.attendance-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-.auto-place{
-  flex:0 0 auto;min-width:106px;min-height:48px;background:var(--ow-orange);border:1px solid var(--ow-orange);border-radius:7px;color:#fff;
-  cursor:pointer;font-size:13px;font-weight:900;padding:11px 17px
-}
-.auto-place:hover{background:var(--ow-orange-strong);border-color:var(--ow-orange-strong)}
-.reset-attendance{
-  flex:0 0 auto;min-width:76px;min-height:48px;background:var(--surface-3);border:1px solid var(--line);border-radius:7px;color:var(--text);
-  cursor:pointer;font-size:13px;font-weight:850;padding:11px 15px
-}
-.reset-attendance:hover{background:var(--tile-hover);border-color:var(--faint)}
-.notice{display:none;margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--yellow-bg);color:var(--yellow);font-size:11px}
-.notice.show{display:block}
-.summary{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin:20px 0 48px;background:var(--surface);
-  border-radius:var(--radius);overflow:hidden
-}
-.metric{padding:19px 20px;position:relative}
-.metric+.metric:before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:1px;background:var(--line)}
-.metric .label{font-size:11px;color:var(--muted);margin-bottom:6px}
-.metric .value{font-weight:800;font-size:24px;letter-spacing:0}
-.metric .value.wp-total{display:flex;align-items:baseline;gap:7px}
-.wp-breakdown{color:var(--faint);font-size:11px;font-weight:700;letter-spacing:0;white-space:nowrap}
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:40px 0 14px}
-.section-head h2{font-size:24px;letter-spacing:0;margin:0}
-.calendar-pc-event-legend{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;font-weight:750;line-height:1}
-.calendar-pc-event-legend i{display:block;width:25px;height:13px;border:1px solid rgba(240,100,20,.18);border-radius:5px;background:var(--pc-event-bg)}
-.tag{display:inline-flex;align-items:center;gap:4px;border-radius:4px;padding:3px 7px;font-size:9px;font-weight:750}
-.tag.home{background:var(--blue-bg);color:var(--blue)}
-.tag.pc{background:var(--ow-orange-soft);color:var(--ow-orange-strong)}
-.tag.skip{background:var(--surface-2);color:var(--muted)}
-.tag.good{background:var(--green-bg);color:var(--green)}
-.tag.event{background:var(--ow-orange-soft);color:var(--ow-orange-strong)}
-.calendar-wrap{background:var(--surface);border-radius:var(--radius);padding:12px}
-.calendar-period{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:20px 5px 14px;font-size:10px;color:var(--muted)}
-.calendar-period b{color:var(--text);font-size:11px}.period-track{position:relative;height:5px;background:var(--surface-3);border-radius:999px}
-.period-progress{display:block;width:0;height:100%;border-radius:inherit;background:var(--ow-orange);transition:width .2s ease}
-.period-label{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--muted);font-size:9px;font-weight:800;line-height:1}
-.calendar-wrap{--calendar-gap:5px}
-.weekdays,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--calendar-gap)}
-.weekdays{margin-bottom:5px}
-.weekdays div{padding:8px 5px;font-size:10px;color:var(--faint);text-align:center;font-weight:700}
-.weekdays .sun{color:var(--weekend-red)}
-.weekdays .sat{color:var(--blue)}
-.cell{
-  appearance:none;border:0;position:relative;min-height:132px;padding:10px;border-radius:8px;
-  background:var(--tile);cursor:pointer;text-align:center;transition:background .12s,transform .12s
-}
-.cell:hover:not(.blank){background:var(--tile-hover);transform:translateY(-1px)}
-.cell.blank{background:transparent;cursor:default}
-.cell.fixed-pc-event{background:var(--pc-event-bg);border-radius:0}
-.cell.fixed-pc-event.pc-event-start{border-radius:8px 0 0 8px}
-.cell.fixed-pc-event.pc-event-end{border-radius:0 8px 8px 0}
-.cell.fixed-pc-event.pc-event-start:after{content:"";position:absolute;top:0;bottom:0;left:100%;width:var(--calendar-gap);background:var(--pc-event-bg);pointer-events:none}
-.cell.event-start,.cell.event-end{box-shadow:none}
-.cell.event-start:before,.cell.event-end:after{content:"";position:absolute;top:8px;bottom:8px;width:3px;border-radius:999px;background:var(--ow-orange);pointer-events:none}
-.cell.event-start:before{left:0}.cell.event-end:after{right:0}
-.cell.skip{opacity:.62}
-.cell.skip .daytitle{color:var(--faint)}
-.date{position:absolute;top:11px;left:0;right:0;display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:850;line-height:1.1;color:var(--text)}
-.attendance-reward{display:flex;justify-content:center;align-items:center;min-height:34px;margin-top:29px}
-.attendance-stamp{position:absolute;top:9px;left:9px;z-index:2;display:grid;place-items:center;width:24px;height:24px;border:2px solid #79b82a;border-radius:50%;background:transparent;color:#79b82a;font-size:14px;font-weight:900;line-height:1}
-.calendar-reward-icon{width:34px;height:34px;border-radius:6px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative}
-.calendar-reward-icon img{width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:2}
-.calendar-reward-icon .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:8px;font-weight:900;color:var(--muted)}
-.fallback[hidden]{display:none!important}
-.calendar-reward-name{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.35;text-align:center}
-.daytitle{font-size:12px;font-weight:750;margin-top:34px;line-height:1.35;text-align:center}
-.cell .badges{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:9px}.cell .tag{padding:3px 6px;font-size:9px}
-details.rewards{margin-top:40px;background:var(--surface);border-radius:var(--radius);overflow:hidden}
-details.rewards>summary{
-  list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:18px 20px;font-size:15px;font-weight:800
-}
-details.rewards>summary::-webkit-details-marker{display:none}
-.summary-copy{display:flex;flex-direction:column;gap:2px}
-.summary-copy small{font-weight:500;color:var(--muted);font-size:10px}
-.chevron{position:relative;flex:0 0 20px;width:20px;height:20px;color:var(--muted)}
-.chevron:before,.chevron:after{content:"";position:absolute;top:9px;width:9px;height:2px;border-radius:999px;background:currentColor;transition:transform .16s ease}
-.chevron:before{left:2px;transform:rotate(45deg)}
-.chevron:after{right:2px;transform:rotate(-45deg)}
-details[open] .chevron:before{transform:rotate(-45deg)}
-details[open] .chevron:after{transform:rotate(45deg)}
-.rewardtable{border-top:1px solid var(--line)}
-.rewardrow{display:grid;grid-template-columns:62px 62px 1fr 88px 116px;align-items:center;min-height:58px;font-size:12px}
-.rewardrow+.rewardrow{border-top:1px solid var(--line)}
-.rewardrow>div{padding:10px 12px}
-.rewardrow .icon{display:grid;place-items:center;white-space:nowrap}
-.rewardrow.head{background:var(--surface-2);font-size:10px;color:var(--muted);font-weight:700}
-.rewardrow .wp{text-align:right}.rewardrow .pcwp{text-align:right;color:var(--ow-orange-strong)}
-.reward-icon{
-  inline-size:38px;block-size:38px;aspect-ratio:1;border-radius:7px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;position:relative
-}
-.reward-icon img{width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:2}
-.reward-icon .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:900;color:var(--muted)}
-.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:30;backdrop-filter:blur(2px)}
-.drawer-bg.open{display:block}
-.drawer{
-  position:fixed;right:0;top:0;height:100%;width:min(470px,94vw);background:var(--bg-2);
-  transform:translateX(101%);transition:transform .2s ease;z-index:31;overflow:auto;padding:24px 24px 48px
-}
-.drawer.open{transform:translateX(0)}
-.drawer-drag-handle{display:none}
-.close{border:0;background:var(--surface-2);border-radius:6px;padding:6px 9px;cursor:pointer;float:right;color:var(--muted)}
-.drawer .eyebrow{font-size:9px;color:var(--ow-orange-strong);font-weight:850;text-transform:uppercase;letter-spacing:.11em;margin-top:34px}
-.drawer h3{font-size:25px;letter-spacing:-.04em;margin:7px 0 4px}
-.drawer .dateLine{font-size:11px;color:var(--muted)}
-.attendance-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:11px 12px;background:var(--surface);border-radius:7px}
-.attendance-toggle b{display:block;font-size:11px}.attendance-toggle span{display:block;margin-top:2px;font-size:9px;color:var(--muted)}
-.attendance-toggle input{appearance:none;width:24px;height:24px;margin:0;border:1px solid var(--line);border-radius:5px;background:var(--input);display:grid;place-items:center;cursor:pointer}
-.attendance-toggle input:checked{background:var(--ow-orange);border-color:var(--ow-orange)}
-.attendance-toggle input:checked:after{content:"✓";color:#fff;font-size:15px;font-weight:900}
-.attendance-toggle input:disabled{cursor:not-allowed;opacity:.45}
-.block{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
-.block h4{font-size:11px;margin:0 0 8px}
-.line{display:flex;justify-content:space-between;gap:20px;padding:6px 0;font-size:11px}
-.line span:first-child{color:var(--muted)}.line span:last-child{text-align:right;font-weight:700}
-.line.locked{opacity:.38}.line.locked span:last-child{color:var(--faint)}
-.reward-detail{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 0;font-size:11px
-}
-.reward-detail .reward-left{display:flex;align-items:center;gap:9px;min-width:0}
-.reward-detail .reward-left .copy{min-width:0}
-.reward-detail .reward-left .copy small{display:block;color:var(--muted);font-size:9px;margin-bottom:1px}
-.reward-detail .reward-left .copy b{display:block;font-size:11px;white-space:normal}
-.reward-detail .reward-value{text-align:right;font-weight:700;white-space:nowrap}
-.mini-reward-icon{
-  flex:0 0 34px;width:34px;height:34px;border-radius:7px;background:var(--surface-2);
-  display:grid;place-items:center;overflow:hidden;position:relative
-}
-.mini-reward-icon img{width:100%;height:100%;object-fit:contain;padding:3px;position:relative;z-index:2}
-.mini-reward-icon.skin-thumb img{object-fit:cover;padding:0}
-.mini-reward-icon .fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:8px;font-weight:900;color:var(--muted)}
-.skin{margin-top:12px;border-radius:8px;overflow:hidden;background:var(--surface)}
-.skin img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--surface-2)}
-.skin img.skin-portrait{object-fit:contain;background:#111827}
-.skin .caption{padding:10px 12px}.skin .caption b{font-size:12px;display:block}.skin .caption span,.skin .caption a{font-size:9px;color:var(--muted)}
-.mutedbox{background:var(--surface);border-radius:6px;padding:10px 12px;font-size:10px;color:var(--muted);margin-top:10px}
-.drawer a.official{display:inline-block;margin-top:14px;font-size:10px;text-decoration:none;color:var(--ow-orange-strong)}
-.footer{margin-top:40px;font-size:10px;color:var(--faint);border-top:1px solid var(--line);padding-top:16px;line-height:1.75}
-.footer span{display:block}.footer a{color:var(--muted);text-decoration:none}.footer a:hover{color:var(--text);text-decoration:underline}
-@media(max-width:900px){
-  .summary{grid-template-columns:repeat(2,1fr)}
-  .cell{min-height:112px}
-}
-@media(max-width:680px){
-  .app{padding:24px 12px 60px}.topbar{display:none}.source-links{display:none}
-  h1{font-size:36px}.intro{font-size:13px}.controls{padding:8px}
-  .attendance-actions{gap:6px}.auto-place{min-width:88px;padding-inline:11px}.reset-attendance{min-width:62px;padding-inline:10px}
-  .summary{grid-template-columns:repeat(2,1fr);margin-bottom:30px}
-  .metric{padding:14px}.metric .value{font-size:19px}.metric .value.wp-total{gap:4px}.wp-breakdown{font-size:9px}
-  .metric+.metric:before{left:0;right:auto;top:14px;bottom:14px;width:1px;height:auto}
-  .calendar-wrap{--calendar-gap:3px;padding:8px}.calendar-period{gap:7px;padding:18px 3px 10px;font-size:9px}.calendar-period b{font-size:10px}.period-label{bottom:8px;font-size:8px}.weekdays div{padding:6px 1px;font-size:9px}
-  .cell{min-height:90px;padding:6px;border-radius:6px}.daytitle{font-size:10px;margin-top:22px}
-  .cell.event-start:before,.cell.event-end:after{top:6px;bottom:6px;width:2px}
-  .date{top:7px;left:22px;right:2px;justify-content:flex-end;font-size:10px}.attendance-reward{min-height:22px;margin-top:22px}.attendance-stamp{top:6px;left:3px;width:17px;height:17px;border-width:1px;font-size:10px}.calendar-reward-icon{width:22px;height:22px;border-radius:4px}.calendar-reward-icon img{padding:2px}.calendar-reward-icon .fallback{font-size:6px}.calendar-reward-name{display:none}.cell .tag{font-size:7px;padding:2px 3px}.cell .badges{gap:2px;margin-top:6px}
-  .calendar-pc-event-legend{gap:5px;font-size:9px}.calendar-pc-event-legend i{width:21px;height:11px;border-radius:4px}
-  .rewardrow{grid-template-columns:38px 40px 1fr 48px 62px;font-size:9px}.rewardrow>div{padding:6px 5px}
-  .reward-icon{width:28px;height:28px}.rewardrow.head{font-size:8px}
-  .drawer{
-    top:auto;bottom:0;right:0;width:100%;height:95vh;height:95dvh;border-radius:16px 16px 0 0;
-    transform:translateY(101%);padding:18px 16px calc(32px + env(safe-area-inset-bottom))
-  }
-  .drawer .close{display:none}
-  .drawer.open{transform:translateY(0)}
-  .drawer.open.dragging{transform:translateY(var(--drawer-drag-offset,0px));transition:none}
-  .drawer-drag-handle{display:block;height:24px;margin:-12px 0 0;position:relative;touch-action:none;cursor:grab}
-  .drawer-drag-handle:before{content:"";position:absolute;top:12px;left:50%;width:38px;height:4px;border-radius:99px;background:var(--surface-3);transform:translateX(-50%)}
-  .drawer.dragging .drawer-drag-handle{cursor:grabbing}
-  .drawer .eyebrow{margin-top:18px}.drawer h3{font-size:22px}
-}
-@media(max-width:360px){
-  .controls{flex-wrap:wrap}.field{flex-basis:100%;max-width:none}.attendance-actions{width:100%}.attendance-actions button{flex:1}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="넥슨 오버워치 공식 이벤트와 보상을 한눈에 확인하는 비공식 일정 허브">
+  <title>오버워치 이벤트 일정 | 넥슨 오버워치</title>
+  <link rel="icon" href="./assets/icons/dva-taegeukgi-face.png">
+  <link rel="preconnect" href="https://sht-vod.dn.nexoncdn.co.kr">
+  <link rel="stylesheet" href="https://sht-vod.dn.nexoncdn.co.kr/shpd/fonts/Pretendard/pretendardvariable.css">
+  <style>
+    :root{--orange:#f06414;--ink:#e9ecef;--muted:#a7afb9;--faint:#6b7480;--black:#080a0d;--panel:#11161d;--panel-2:#171e27;--line:rgba(255,255,255,.13);--game:#f06414;--drops:#2b9ad8;--esports:#9c72df;--pc:#20a179}*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--black)}body{min-width:320px;margin:0;background:radial-gradient(900px 520px at 80% 0,rgba(45,67,88,.35),transparent 66%),var(--black);color:var(--ink);font-family:Pretendard,"Noto Sans KR",Arial,sans-serif;line-height:1.45}button,a{font:inherit}button{border:0}a{color:inherit}.skip-link{position:absolute;left:12px;top:-50px;z-index:50;padding:10px 14px;background:#fff;color:#111;font-weight:800;transition:top .15s}.skip-link:focus{top:12px}.app{width:min(1380px,calc(100% - 48px));margin:0 auto}.site-header{display:flex;align-items:center;justify-content:space-between;min-height:78px;border-bottom:1px solid var(--line)}.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none}.brand svg{width:33px;height:33px;color:#fff}.brand-word{display:grid;gap:0;line-height:.95}.brand-word b{font-size:19px;font-weight:900;letter-spacing:-.085em}.brand-word span{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.16em}.site-nav{display:flex;align-items:center;gap:26px}.site-nav a{color:var(--muted);font-size:12px;font-weight:700;text-decoration:none}.site-nav a:hover,.site-nav a:last-child{color:#fff}.site-nav a:last-child{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;background:var(--orange);font-size:11px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+    .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.85fr);min-height:330px;overflow:hidden;border-bottom:1px solid var(--line)}.hero-copy{position:relative;z-index:2;align-self:center;padding:48px 0 48px 34px}.hero-copy:before{content:"";position:absolute;left:0;top:58px;width:4px;height:104px;background:var(--orange)}.kicker{display:flex;align-items:center;gap:9px;margin-bottom:11px;color:#c7ced6;font-size:11px;font-weight:800;letter-spacing:.12em}.kicker:before{content:"";width:27px;height:2px;background:var(--orange)}h1{max-width:670px;margin:0;font-size:clamp(35px,4vw,61px);font-weight:900;line-height:1.04;letter-spacing:-.075em;text-transform:uppercase}h1 strong{color:var(--orange);font-weight:inherit}.hero-copy p{max-width:590px;margin:17px 0 0;color:#c0c7cf;font-size:14px;word-break:keep-all}.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.hero-meta span{display:inline-flex;align-items:center;min-height:30px;padding:0 10px;border:1px solid var(--line);background:rgba(5,8,12,.55);color:#dce1e6;font-size:11px;font-weight:700}.hero-meta span:first-child{border-color:rgba(240,100,20,.65);color:#ffd3bd}.hero-visual{position:absolute;inset:0 0 0 40%;margin:0;background:linear-gradient(90deg,#080a0d 0%,rgba(8,10,13,.92) 18%,rgba(8,10,13,.1) 58%,rgba(8,10,13,.2)),url("https://sht-vod.dn.nexoncdn.co.kr/overwatch/static-assets/images/app/main/2026/season4/img_main_visual_dmon.webp?v=1786682715427") 72% 42%/cover no-repeat}.hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,var(--black))}.hero-visual img{position:absolute;right:-1000px;width:1px;height:1px;opacity:0}.today-module{position:absolute;right:30px;bottom:26px;z-index:2;display:grid;grid-template-columns:auto auto;gap:3px 13px;min-width:200px;padding:13px 15px;border-left:3px solid var(--orange);background:rgba(7,10,14,.85);backdrop-filter:blur(8px)}.today-module small{grid-column:1/-1;color:#8d97a3;font-size:9px;font-weight:900;letter-spacing:.14em}.today-module b{font-size:13px}.today-module span{align-self:center;color:#d0d6dd;font-size:11px;text-align:right}.today-module button{grid-column:1/-1;justify-self:start;margin-top:4px;padding:0;background:none;color:#fff;cursor:pointer;font-size:11px;font-weight:800}.today-module button:after{content:"↗";margin-left:6px;color:var(--orange)}
+    main{padding:42px 0 74px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:17px}.section-heading .eyebrow{display:block;margin-bottom:5px;color:var(--orange);font-size:10px;font-weight:900;letter-spacing:.14em}.section-heading h2{margin:0;font-size:27px;letter-spacing:-.065em}.section-heading p{max-width:480px;margin:0;color:var(--muted);font-size:11px;text-align:right}.filter-bar{display:flex;gap:7px;overflow-x:auto;padding-bottom:17px;scrollbar-width:none}.filter-bar::-webkit-scrollbar{display:none}.filter{flex:0 0 auto;min-height:34px;padding:0 13px;border:1px solid var(--line);background:#0c1015;color:#b8c0c8;cursor:pointer;font-size:11px;font-weight:750;transition:.16s}.filter:hover{border-color:rgba(255,255,255,.38);color:#fff}.filter.is-active{border-color:var(--orange);background:var(--orange);color:#101214}
+    .timeline-shell{border:1px solid var(--line);background:linear-gradient(135deg,rgba(26,35,45,.96),rgba(11,15,20,.98) 48%,rgba(15,18,24,.98));box-shadow:0 18px 42px rgba(0,0,0,.22)}.timeline-top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 20px;border-bottom:1px solid var(--line)}.timeline-top b{font-size:13px}.timeline-top span{color:#9ea8b2;font-size:10px}.timeline-scroll{overflow-x:auto}.timeline-board{min-width:1040px;padding:16px 20px 20px}.timeline-axis,.timeline-row{display:grid;grid-template-columns:205px minmax(0,1fr)}.timeline-axis{margin-bottom:7px}.axis-title{color:#85909c;font-size:9px;font-weight:800;letter-spacing:.1em}.timeline-days{display:grid;grid-template-columns:repeat(var(--days),minmax(0,1fr));min-height:22px;border-bottom:1px solid rgba(255,255,255,.13)}.timeline-day{position:relative;color:#7f8995;font-size:8px;text-align:center}.timeline-day b{position:absolute;left:50%;top:0;transform:translateX(-50%);font-weight:750;white-space:nowrap}.timeline-day.is-today b{padding:2px 4px;background:var(--orange);color:#17100d}.timeline-row{min-height:37px}.timeline-name{display:flex;align-items:center;gap:9px;padding-right:13px;min-width:0}.timeline-name:before{content:"";flex:0 0 3px;width:3px;height:16px;background:var(--event-color)}.timeline-name b{overflow:hidden;font-size:11px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}.timeline-track{position:relative;display:grid;grid-template-columns:repeat(var(--days),minmax(0,1fr));align-items:center;min-height:37px;background-image:linear-gradient(to right,rgba(255,255,255,.09) 1px,transparent 1px);background-size:calc(100% / var(--days)) 100%}.timeline-track:after{content:"";position:absolute;z-index:1;left:var(--today-position);top:0;bottom:0;width:1px;background:rgba(255,255,255,.7);pointer-events:none}.timeline-bar{z-index:2;height:16px;margin:0 1px;padding:0;background:var(--event-color);box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer;transition:filter .15s,transform .15s}.timeline-bar:hover,.timeline-bar:focus-visible{filter:brightness(1.2);outline:2px solid #fff;outline-offset:1px;transform:scaleY(1.16)}.timeline-empty{padding:38px;color:var(--muted);text-align:center;font-size:12px}
+    .calendar-section{margin-top:52px}.calendar-grid-wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.month{border:1px solid var(--line);background:var(--panel)}.month-header{display:flex;align-items:end;justify-content:space-between;padding:16px 16px 13px;border-bottom:1px solid var(--line)}.month-header h3{margin:0;font-size:18px;letter-spacing:-.05em}.month-header span{color:var(--faint);font-size:9px;font-weight:750}.weekday-row,.month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.weekday-row{border-bottom:1px solid var(--line)}.weekday-row span{padding:8px 0;color:#7f8995;font-size:9px;font-weight:800;text-align:center}.weekday-row span:first-child{color:#f37b76}.weekday-row span:last-child{color:#68b5ef}.calendar-day{position:relative;min-height:69px;padding:7px;border-right:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);background:transparent;color:#e5e9ed;cursor:pointer;text-align:left}.calendar-day:nth-child(7n){border-right:0}.calendar-day.is-blank{visibility:hidden;pointer-events:none}.calendar-day:hover{background:#1c242e}.calendar-day.is-selected{box-shadow:inset 0 0 0 1px var(--orange);background:#20252b}.calendar-day.is-today .date-number{display:grid;place-items:center;width:22px;height:22px;background:var(--orange);color:#16100c}.date-number{font-size:11px;font-weight:800}.date-event-count{position:absolute;right:6px;top:7px;color:#85909c;font-size:8px}.date-pins{position:absolute;left:7px;bottom:8px;display:flex;gap:3px;flex-wrap:wrap}.date-pins i{width:6px;height:6px;background:var(--pin);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.date-pins i.more{display:grid;place-items:center;width:auto;height:9px;background:none;color:#aeb7c0;font-size:8px;clip-path:none}.day-inspector{display:none;margin-top:14px;border-left:3px solid var(--orange);background:var(--panel-2);padding:13px 15px}.day-inspector.is-visible{display:block}.day-inspector b{font-size:13px}.day-inspector p{margin:4px 0 0;color:var(--muted);font-size:11px}.day-events{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.day-events button{padding:7px 9px;border:1px solid var(--line);background:#0b0f14;color:#e6e9ec;cursor:pointer;font-size:10px;font-weight:700}.day-events button:hover{border-color:var(--orange)}
+    .event-section{margin-top:55px}.event-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.event-card{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:13px;align-items:center;min-height:78px;padding:13px 15px;border:1px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;transition:.16s}.event-card:hover{border-color:rgba(255,255,255,.35);background:#19212a}.event-card:before{content:"";align-self:stretch;background:var(--event-color)}.event-card small{display:block;margin-bottom:3px;color:var(--event-color);font-size:9px;font-weight:850}.event-card b{display:block;font-size:14px;letter-spacing:-.035em}.event-card span{color:#aeb7c0;font-size:17px}.empty{grid-column:1/-1;padding:30px;border:1px dashed var(--line);color:var(--muted);font-size:12px;text-align:center}.notice{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:48px;padding:16px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(240,100,20,.08)}.notice b{color:#ffb385;font-size:11px;letter-spacing:.08em}.notice p{margin:0;color:#c5cbd1;font-size:11px}.footer{display:flex;justify-content:space-between;gap:30px;padding:24px 0 38px;color:#84909b;font-size:10px}.footer p{max-width:760px;margin:0}.footer a{color:#bac3cc}
+    .scrim{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}.scrim.is-open{display:block}.event-panel{position:fixed;z-index:21;top:0;right:0;width:min(600px,100%);height:100dvh;overflow-y:auto;transform:translateX(103%);border-left:1px solid rgba(255,255,255,.2);background:#10151b;box-shadow:-20px 0 60px rgba(0,0,0,.42);transition:transform .23s ease}.event-panel.is-open{transform:translateX(0)}.panel-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:20px 24px 18px;border-bottom:1px solid var(--line);background:rgba(16,21,27,.96);backdrop-filter:blur(12px)}.panel-label{display:block;margin-bottom:5px;color:var(--orange);font-size:10px;font-weight:900;letter-spacing:.13em}.panel-head h2{margin:0;font-size:25px;letter-spacing:-.065em}.panel-close{display:grid;place-items:center;flex:0 0 auto;width:33px;height:33px;background:#212832;color:#fff;cursor:pointer;font-size:21px}.panel-close:hover{background:var(--orange);color:#111}.panel-content{padding:23px 24px 44px}.panel-lede{margin:0;color:#c3cbd3;font-size:13px;word-break:keep-all}.panel-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:20px 0;background:var(--line)}.panel-facts div{padding:11px;background:#151c24}.panel-facts small{display:block;color:#87929e;font-size:9px}.panel-facts b{display:block;margin-top:3px;font-size:12px}.panel-link{display:inline-flex;align-items:center;min-height:39px;padding:0 14px;background:var(--orange);color:#17110d;text-decoration:none;font-size:11px;font-weight:900}.panel-link:after{content:"↗";margin-left:7px;font-size:14px}.panel-subtitle{margin:27px 0 11px;font-size:15px;letter-spacing:-.04em}.reward-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.reward-summary div{padding:11px;background:#151c24}.reward-summary small{display:block;color:#87929e;font-size:9px}.reward-summary b{display:block;margin-top:2px;font-size:13px}.attendance-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.attendance-reward{position:relative;display:grid;grid-template-columns:32px 1fr;gap:7px;align-items:center;min-height:59px;padding:7px;border:1px solid var(--line);background:#141b23}.reward-icon{display:grid;place-items:center;width:32px;height:32px;background:#222b35}.reward-icon img{max-width:100%;max-height:100%;object-fit:contain}.reward-icon img.skin-face{width:100%;height:100%;object-fit:cover}.attendance-reward small{display:block;color:#88929d;font-size:8px;font-weight:750}.attendance-reward b{display:block;font-size:9px;line-height:1.25;word-break:keep-all}.attendance-reward em{grid-column:1/-1;color:#ffb385;font-size:8px;font-style:normal;text-align:right}.pc-week-grid{display:grid;gap:11px}.pc-week{overflow:hidden;border:1px solid var(--line);background:#151c24}.pc-week-top{display:grid;grid-template-columns:128px 1fr;gap:13px;align-items:stretch}.pc-week-image{width:128px;height:98px;object-fit:cover;background:#252c35}.pc-week-copy{padding:11px 12px 10px 0}.pc-week-copy small{color:var(--orange);font-size:9px;font-weight:850}.pc-week-copy h4{margin:3px 0;font-size:14px;letter-spacing:-.04em}.pc-week-copy p{margin:0;color:#b0bac3;font-size:10px}.pc-reward-lines{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border-top:1px solid var(--line);background:var(--line)}.pc-reward-lines div{padding:8px;background:#11171e;color:#c9d0d7;font-size:9px;text-align:center}.pc-reward-lines b{display:block;color:#fff;font-size:10px}.generic-benefits{display:grid;gap:7px}.generic-benefit{display:flex;gap:10px;align-items:flex-start;padding:11px;border-left:2px solid var(--event-color);background:#151c24}.generic-benefit b{font-size:11px}.generic-benefit span{color:#aeb8c1;font-size:11px}
+    @media(max-width:1000px){.hero{grid-template-columns:1fr;min-height:310px}.hero-copy{padding-left:26px}.hero-visual{inset:0;background-position:72% 42%;opacity:.72}.calendar-grid-wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.month:last-child{grid-column:1/-1}.event-list{grid-template-columns:1fr}.today-module{right:24px}.attendance-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.app{width:calc(100% - 28px)}.site-header{min-height:62px}.brand svg{width:29px;height:29px}.brand-word b{font-size:17px}.site-nav{gap:13px}.site-nav a:not(:last-child){display:none}.site-nav a:last-child{min-height:30px;padding:0 9px;font-size:10px}.hero{min-height:360px;margin-inline:-14px}.hero-copy{align-self:start;padding:35px 20px}.hero-copy:before{left:20px;top:30px;width:3px;height:74px}.kicker{padding-left:11px;font-size:9px}h1{font-size:37px}.hero-copy p{max-width:290px;font-size:12px}.hero-meta{max-width:290px}.today-module{right:20px;bottom:20px;min-width:0;padding:10px 11px}.today-module b{font-size:11px}.today-module span{display:none}main{padding-top:30px}.section-heading{align-items:start}.section-heading h2{font-size:23px}.section-heading p{display:none}.timeline-top{padding:13px}.timeline-top span{display:none}.timeline-board{min-width:850px;padding:13px}.timeline-axis,.timeline-row{grid-template-columns:158px minmax(0,1fr)}.calendar-section{margin-top:39px}.calendar-grid-wrap{grid-template-columns:1fr}.month:last-child{grid-column:auto}.calendar-day{min-height:57px;padding:5px}.event-section{margin-top:41px}.notice{grid-template-columns:1fr;gap:6px;margin-top:36px}.footer{display:block;font-size:9px}.footer p+p{margin-top:8px}.event-panel{top:auto;bottom:0;width:100%;height:min(86dvh,760px);border-left:0;border-top:1px solid rgba(255,255,255,.2);transform:translateY(104%)}.event-panel:before{content:"";display:block;width:38px;height:4px;margin:8px auto -2px;background:#606b76}.panel-head{padding:17px 16px 14px}.panel-head h2{font-size:22px}.panel-content{padding:18px 16px 33px}.attendance-list{grid-template-columns:1fr 1fr}.pc-week-top{grid-template-columns:92px 1fr}.pc-week-image{width:92px;height:92px}.pc-reward-lines{grid-template-columns:repeat(2,1fr)}}
+  </style>
+  <style>
+    /* Light-mode refinement: official orange is retained while paper, cards, and sheets become bright and softer. */
+    :root{--ink:#182430;--muted:#647382;--faint:#8c99a6;--black:#f1f4f6;--panel:#fff;--panel-2:#e9eef2;--line:rgba(24,36,48,.16)}
+    html{background:#f1f4f6}body{background:radial-gradient(900px 520px at 80% 0,rgba(176,199,216,.33),transparent 66%),#f1f4f6;color:var(--ink)}.site-header{border-color:var(--line);background:#fff}.brand svg{color:var(--ink)}.brand-word span,.site-nav a{color:var(--muted)}.site-nav a:hover{color:var(--ink)}
+    .hero{margin-top:14px;border:1px solid var(--line);border-radius:22px;isolation:isolate}.hero-copy{padding-left:38px}.hero-copy:before{border-radius:8px}.kicker,.hero-copy p{color:#425261}.hero-meta span{border-color:rgba(24,36,48,.16);background:rgba(255,255,255,.74);color:#263441}.hero-meta span:first-child{color:#ad450a}.hero-visual{inset:0;background:linear-gradient(90deg,#f7f9fa 0%,rgba(247,249,250,.92) 38%,rgba(247,249,250,.19) 73%,rgba(247,249,250,.12)),url("https://sht-vod.dn.nexoncdn.co.kr/overwatch/static-assets/images/app/main/2026/season4/img_main_visual_dmon.webp?v=1786682715427") 72% 42%/cover no-repeat;opacity:.84;z-index:-1}.hero-visual:after{background:linear-gradient(180deg,transparent 66%,rgba(241,244,246,.6))}.today-module{border-radius:12px;border-left-color:var(--orange);background:rgba(255,255,255,.9);box-shadow:0 8px 25px rgba(29,45,58,.12)}.today-module small{color:#72808d}.today-module span{color:#4e5d6b}.today-module button{color:#1b2a36}
+    .filter{border-radius:999px;background:#fff;color:#43515f}.filter:before{content:"#";margin-right:1px;color:var(--orange);font-weight:900}.filter.is-active{border-color:var(--orange);background:var(--orange);color:#fff}.filter.is-active:before{color:#fff}.timeline-shell{border-color:var(--line);border-radius:18px;background:#fff;box-shadow:0 14px 34px rgba(33,49,61,.1);overflow:hidden}.timeline-top{border-color:var(--line)}.timeline-top span{color:#687684}.timeline-board{background:linear-gradient(180deg,#fff,#f8fafb)}.timeline-days{border-color:var(--line)}.timeline-day,.axis-title{color:#6d7a87}.timeline-track{background-image:linear-gradient(to right,rgba(33,49,61,.11) 1px,transparent 1px)}.timeline-track:after{background:rgba(20,35,48,.55)}.timeline-name b{color:#263440}.timeline-bar{border-radius:999px;box-shadow:none}.timeline-bar:hover,.timeline-bar:focus-visible{outline-color:#263440}
+    .month{border-color:var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 24px rgba(34,49,61,.07)}.month-header{border-color:var(--line)}.weekday-row{border-color:var(--line)}.calendar-day{border-color:rgba(24,36,48,.09);color:#263440}.calendar-day:hover{background:#edf2f5}.calendar-day.is-selected{background:#fff2e9;box-shadow:inset 0 0 0 2px var(--orange)}.date-event-count{color:#73818e}.day-inspector{border-radius:13px;border-left-width:4px;background:#fff;box-shadow:0 8px 22px rgba(33,49,61,.08)}.day-inspector p{color:var(--muted)}.day-events button{border-radius:999px;border-color:var(--line);background:#f7f9fa;color:#263440}
+    .event-card{border-color:var(--line);border-radius:15px;background:#fff;box-shadow:0 8px 22px rgba(34,49,61,.06)}.event-card:hover{border-color:rgba(24,36,48,.28);background:#fff;box-shadow:0 12px 28px rgba(34,49,61,.12)}.event-card:before{border-radius:999px}.event-card small:before{content:"#"}.event-card span{color:#647382}.notice{border:0;border-radius:15px;background:#fff3eb;box-shadow:0 8px 22px rgba(34,49,61,.05)}.notice p{color:#566574}.footer{color:#71808d}.footer a{color:#455666}
+    .scrim{background:rgba(24,36,48,.28)}.event-panel{border-color:rgba(24,36,48,.18);border-radius:22px 0 0 22px;background:#f8fafb;box-shadow:-18px 0 56px rgba(30,47,61,.18)}.panel-head{border-color:var(--line);background:rgba(255,255,255,.95)}.panel-label{color:#ca5210}.panel-label:before{content:"#"}.panel-close{border-radius:50%;background:#e8edf1;color:#273440}.panel-content{color:#263440}.panel-lede{color:#4f5f6d}.panel-facts{background:var(--line)}.panel-facts div{background:#fff}.panel-facts small,.reward-summary small{color:#758390}.panel-link{border-radius:999px}.reward-summary{background:var(--line);border-radius:12px;overflow:hidden}.reward-summary div{background:#fff}.attendance-list{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x proximity}.attendance-reward{flex:0 0 148px;min-height:100px;border-radius:12px;border-color:var(--line);background:#fff;scroll-snap-align:start;grid-template-columns:34px 1fr}.reward-icon{border-radius:9px;background:#edf2f5}.attendance-reward small{color:#788692}.attendance-reward b{color:#263440}.attendance-reward em{color:#d6540b}.pc-week{border-radius:14px;border-color:var(--line);background:#fff;box-shadow:0 6px 16px rgba(34,49,61,.06)}.pc-week-image{border-radius:13px 0 0 0}.pc-week-copy p{color:#607080}.pc-reward-lines{background:var(--line);border-color:var(--line)}.pc-reward-lines div{display:flex;flex-direction:column;align-items:center;gap:3px;background:#f7f9fa;color:#536270}.pc-reward-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#eaf0f3}.pc-reward-icon img{max-width:100%;max-height:100%;object-fit:contain}.generic-benefit{border-radius:10px;background:#fff;box-shadow:0 4px 12px rgba(34,49,61,.05)}.generic-benefit span{color:#607080}
+    @media(max-width:640px){.hero{border-radius:0;margin-top:0}.event-panel{border-radius:20px 20px 0 0}.pc-week-image{border-radius:13px 0 0 0}.attendance-reward{flex-basis:138px}.pc-reward-lines div{font-size:8px}}
+  </style>
+  <style>
+    .detail-reward-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.panel-reward{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center;min-height:62px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}.panel-reward>span{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#edf2f5}.panel-reward img{max-width:100%;max-height:100%;object-fit:contain}.panel-reward b{font-size:10px;line-height:1.25}.panel-reward small{display:block;color:#6b7986;font-size:9px;line-height:1.3}.panel-reward.text-only{display:block;min-height:56px}.panel-reward.text-only b{display:block;font-size:11px}.panel-reward.text-only small{margin-top:3px}.story-rewards{grid-template-columns:1fr}
+    @media(max-width:640px){.detail-reward-grid{grid-template-columns:1fr 1fr}.panel-reward{padding:9px}.panel-reward b{font-size:9px}}
+  </style>
+  <style>
+    /* Return to the original angular Overwatch UI language. */
+    .hero,.today-module,.filter,.timeline-shell,.month,.day-inspector,.day-events button,.event-card,.notice,.event-panel,.panel-close,.panel-link,.reward-summary,.attendance-reward,.reward-icon,.pc-week,.pc-week-image,.pc-reward-icon,.generic-benefit,.detail-reward-grid,.panel-reward,.panel-reward>span{border-radius:0!important}
+    .timeline-bar,.event-card:before{border-radius:0!important}
+    @media(max-width:640px){.hero,.event-panel{border-radius:0!important}}
+  </style>
+  <style>.timeline-bar{border-radius:3px!important}</style>
+  <style>
+    .attendance-list{display:grid;grid-template-columns:1fr;gap:7px;overflow:visible;padding:0;scroll-snap-type:none}
+    .attendance-reward{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;min-height:54px;flex:none}
+    .attendance-reward em{grid-column:3;grid-row:1;text-align:right;white-space:nowrap}
+    @media(max-width:640px){.attendance-reward{grid-template-columns:34px minmax(0,1fr)}.attendance-reward em{grid-column:1/-1;grid-row:auto;text-align:left;padding-left:41px}}
+  </style>
+  <style>
+    .app{width:100%;margin:0}.site-header{padding-inline:clamp(28px,5vw,84px);min-height:88px}.brand svg{width:39px;height:39px}.brand-word b{font-size:22px}.brand-word span{font-size:9px}.site-nav{gap:34px}.site-nav a{font-size:13px}.site-nav a:last-child{min-height:40px;padding-inline:16px;font-size:12px}
+    .hero{margin-top:0;min-height:400px;border-inline:0;border-radius:0}.hero-copy{padding:66px 0 66px clamp(42px,6vw,112px)}.hero-copy:before{left:clamp(28px,4vw,72px);top:78px;height:126px}.kicker{font-size:12px}h1{font-size:clamp(48px,5.2vw,78px)}.hero-copy p{max-width:650px;font-size:16px}.hero-meta span{min-height:36px;padding-inline:13px;font-size:12px}.today-module{right:clamp(28px,5vw,84px);bottom:36px;min-width:238px;padding:16px 18px}.today-module b{font-size:15px}.today-module span,.today-module button{font-size:12px}
+    main{padding:58px clamp(28px,5vw,84px) 92px}.section-heading{margin-bottom:21px}.section-heading .eyebrow{font-size:11px}.section-heading h2{font-size:34px}.section-heading p{font-size:12px}.filter{min-height:40px;padding-inline:16px;font-size:12px}.timeline-top{padding:20px 24px}.timeline-top b{font-size:15px}.timeline-top span{font-size:11px}.timeline-board{min-width:1160px;padding:20px 24px 24px}.timeline-axis,.timeline-row{grid-template-columns:230px minmax(0,1fr)}.timeline-row{min-height:42px}.timeline-track{min-height:42px}.timeline-name b{font-size:12px}.timeline-bar{height:19px}
+    .calendar-grid-wrap{gap:20px}.month-header{padding:20px 19px 16px}.month-header h3{font-size:21px}.calendar-day{min-height:82px;padding:9px}.date-number{font-size:12px}.event-card{min-height:92px;padding:16px 18px}.event-card small{font-size:10px}.event-card b{font-size:16px}.notice{margin-top:58px;padding:20px 22px}.notice p{font-size:12px}.footer{padding:28px clamp(28px,5vw,84px) 44px;font-size:11px}
+    @media(max-width:640px){.site-header{padding-inline:14px;min-height:62px}.hero{min-height:360px}.hero-copy{padding:35px 20px}.hero-copy:before{left:20px;top:30px;height:74px}.hero-copy p{font-size:12px}main{padding:30px 14px 64px}.section-heading h2{font-size:23px}.timeline-board{min-width:850px}.timeline-axis,.timeline-row{grid-template-columns:158px minmax(0,1fr)}.calendar-day{min-height:57px;padding:5px}.footer{padding:24px 14px 36px}}
+  </style>
+  <style>
+    .filter:before{content:none}.filter .tag-hash{color:var(--tag-color,#f06414);font-weight:900}.filter.is-active{background:var(--tag-color,#f06414);border-color:var(--tag-color,#f06414)}.filter.is-active .tag-hash{color:#fff}.event-tags,.panel-tags{display:flex;gap:5px;flex-wrap:wrap}.event-tag,.panel-tag{display:inline-flex;align-items:center;color:var(--tag-color);font-size:9px;font-weight:850}.event-tag:before,.panel-tag:before{content:"#";margin-right:1px}.event-card small:before{content:none}.panel-tags{margin-bottom:8px}.panel-tag{padding:4px 6px;background:color-mix(in srgb,var(--tag-color) 13%,transparent);font-size:9px}.stream-section{margin-top:18px;padding:14px;border-left:3px solid #2b9ad8;background:#eef6fb}.stream-section h3{margin:0;font-size:13px}.stream-section p{margin:4px 0 10px;color:#587082;font-size:10px}.stream-actions{display:flex;gap:7px;flex-wrap:wrap}.stream-actions a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border:1px solid rgba(24,36,48,.17);background:#fff;color:#213240;text-decoration:none;font-size:10px;font-weight:800}.stream-actions a:after{content:"↗";margin-left:5px}.stream-actions a.twitch{border-color:#8d5be8;color:#6440b5}.stream-actions a.youtube{border-color:#ea4d4d;color:#c93636}.stream-actions a.drops{border-color:#2b9ad8;color:#1773a8}
+  </style>
+  <style>
+    .filter.is-active{background:#fff;color:#263440;box-shadow:inset 0 0 0 1px var(--tag-color,#f06414)}
+    .filter.is-active .tag-hash{color:var(--tag-color,#f06414)}
+  </style>
 </head>
 <body>
-<div class="app">
-  <div class="topbar">
-    <div class="top-actions">
-      <div class="source-links">
-        <a href="https://overwatch.nexon.com/news/event/708/%EC%88%98%EC%A0%95-%EB%9F%B0%EC%B9%AD-%EA%B8%B0%EB%85%90-d-va%EC%99%80-%ED%95%A8%EA%BB%98-%EC%98%A4%ED%94%88-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%8B%9C%EC%9E%91-%EC%9D%B4%EB%B2%A4%ED%8A%B8-3%EC%A2%85-%EC%95%88%2525252525EB" target="_blank">출석 이벤트 공식 공지 ↗</a>
-        <a href="https://overwatch.nexon.com/news/event/804/%EC%A3%BC%EB%A7%90-pc%EB%B0%A9-%EC%98%A4%EB%A9%B4-%EB%84%A5%EC%8A%A8%EC%9D%B4-%EC%8F%9C%EB%8B%A4-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%95%88%EB%82%B4" target="_blank">PC방 이벤트 공식 공지 ↗</a>
-      </div>
-    </div>
+  <a class="skip-link" href="#timeline">일정으로 이동</a>
+  <div class="app">
+    <header class="site-header"><a class="brand" href="https://overwatch.nexon.com/" target="_blank" rel="noopener noreferrer" aria-label="넥슨 오버워치 공식 홈페이지"><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 31 31" aria-hidden="true"><path fill="#F06414" d="M7.672 7.673A11.03 11.03 0 0 1 15.5 4.431c3.056 0 5.824 1.239 7.827 3.242l3.132-3.132A15.45 15.45 0 0 0 15.5 0 15.45 15.45 0 0 0 4.54 4.54z"/><path d="m27.367 5.53-3.149 3.148a11.02 11.02 0 0 1 2.351 6.821c0 2.085-.576 4.036-1.58 5.7l-5.7-5.7-3.12-7.257v9.823l6.152 6.152a11.02 11.02 0 0 1-6.822 2.351c-2.573 0-4.941-.879-6.821-2.351l6.152-6.152V8.242l-3.12 7.257-5.7 5.7a11 11 0 0 1-1.58-5.7c0-2.573.878-4.941 2.35-6.821L3.633 5.529A15.44 15.44 0 0 0 0 15.5C0 24.06 6.94 31 15.5 31s15.499-6.94 15.499-15.5c0-3.797-1.366-7.274-3.633-9.97"/></svg><span class="brand-word"><b>OVERWATCH</b><span>NEXON EVENT SCHEDULE</span></span></a><nav class="site-nav" aria-label="바로가기"><a href="#calendar">캘린더</a><a href="#events">전체 이벤트</a><a href="https://overwatch.nexon.com/news/event" target="_blank" rel="noopener noreferrer">공식 이벤트 ↗</a></nav></header>
+    <section class="hero" aria-labelledby="heroTitle"><div class="hero-copy"><div class="kicker">OVERWATCH / EVENT INTEL</div><h1 id="heroTitle">오버워치<br><strong>이벤트 일정</strong></h1><p>넥슨 오버워치 공식 공지를 기준으로, 진행 중인 이벤트와 보상을 빠르게 확인하세요.</p><div class="hero-meta"><span id="periodMeta">일정 불러오는 중</span><span id="liveMeta">공식 이벤트</span></div></div><figure class="hero-visual"><img src="https://sht-vod.dn.nexoncdn.co.kr/overwatch/static-assets/images/app/main/2026/season4/img_main_visual_dmon.webp?v=1786682715427" alt="넥슨 오버워치 시즌 4 공식 메인 비주얼"></figure><div class="today-module"><small>TODAY</small><b id="todayLabel">오늘</b><span id="todayCount">이벤트 확인</span><button id="goToday" type="button">오늘로 이동</button></div></section>
+    <main>
+      <section id="timeline" aria-labelledby="timelineTitle"><div class="section-heading"><div><span class="eyebrow">EVENT TIMELINE</span><h2 id="timelineTitle">진행 일정</h2></div><p id="timelinePeriod">오늘 기준 일정 범위를 계산하고 있습니다.</p></div><div id="filters" class="filter-bar" aria-label="이벤트 분류"></div><div class="timeline-shell"><div class="timeline-top"><b>공식 이벤트 타임라인</b><span>막대를 누르면 해당 이벤트의 보상과 참여 정보를 확인할 수 있습니다.</span></div><div class="timeline-scroll"><div id="timelineBoard" class="timeline-board"></div></div></div></section>
+      <section id="calendar" class="calendar-section" aria-labelledby="calendarTitle"><div class="section-heading"><div><span class="eyebrow">CALENDAR</span><h2 id="calendarTitle">월별 일정</h2></div><p>날짜를 누르면 그날 열리는 이벤트를 빠르게 선택할 수 있습니다.</p></div><div id="calendarGrid" class="calendar-grid-wrap"></div><div id="dayInspector" class="day-inspector" aria-live="polite"></div></section>
+      <section id="events" class="event-section" aria-labelledby="eventsTitle"><div class="section-heading"><div><span class="eyebrow">ALL EVENTS</span><h2 id="eventsTitle">공식 이벤트 목록</h2></div><p id="eventCount"></p></div><div id="eventList" class="event-list"></div></section>
+      <section class="notice" aria-label="안내"><b>NOTICE</b><p>일정·보상·참여 조건은 각 공식 공지 원문이 최종 기준입니다. 본 사이트는 비공식 팬메이드 일정 정리 페이지이며 Blizzard Entertainment 및 Nexon Korea와 제휴하지 않습니다.</p></section>
+    </main>
+    <footer class="footer"><p>공식 로고 마크와 시즌 메인 비주얼은 넥슨 오버워치 공식 홈페이지에서 확인한 자산을 사용했습니다.</p><p><a href="https://overwatch.nexon.com/" target="_blank" rel="noopener noreferrer">넥슨 오버워치</a> · <a href="https://overwatch.blizzard.com/ko-kr/news/" target="_blank" rel="noopener noreferrer">오버워치 새소식</a> · <a href="https://esports.overwatch.com/ko-kr/" target="_blank" rel="noopener noreferrer">오버워치 이스포츠</a></p></footer>
   </div>
-
-  <section class="hero">
-    <div class="kicker">OVERWATCH EVENT PLAN</div>
-    <h1>출석 이벤트 플래너</h1>
-    <p class="intro">
-      오버워치 [D.Va와 함께, 오픈 이벤트 시작!] 이벤트 보상을 극대화하기위해 16~21회차 출석을 PC방 이벤트 6일에 맞춰주는 일정표입니다.<br>
-      첫 출석일을 입력하고 자동배치를 누르면 마지막 6회차가 PC방 이벤트 날짜에 맞도록 자동으로 배치됩니다.
-    </p>
-  </section>
-
-  <div class="controls">
-    <div class="field">
-      <label class="label" for="firstDate">1회차 첫 출석일</label>
-      <input id="firstDate" type="date" min="2026-08-12" max="2026-09-15" value="2026-08-12">
-    </div>
-    <div class="attendance-actions">
-      <button id="autoPlace" class="auto-place" type="button">자동 배치</button>
-      <button id="resetAttendance" class="reset-attendance" type="button">초기화</button>
-    </div>
-  </div>
-
-  <div id="warning" class="notice"></div>
-
-  <div class="summary">
-    <div class="metric"><div class="label">6회차 PC방 이벤트 배치</div><div class="value" id="mFinalSix">0 / 6</div></div>
-    <div class="metric"><div class="label">획득 WP 합계</div><div class="value wp-total"><span id="mWpTotal">+0</span><span class="wp-breakdown">기본 <span id="mBaseWp">0</span> + PC방 <span id="mPcWp">0</span></span></div></div>
-  </div>
-
-  <div class="section-head">
-    <div>
-      <h2>캘린더</h2>
-    </div>
-    <span class="calendar-pc-event-legend">PC방 이벤트 기간<i aria-hidden="true"></i></span>
-  </div>
-  <div class="calendar-wrap">
-    <div class="calendar-period" aria-label="이벤트 기간: 2026년 8월 12일 시작, 9월 15일 종료">
-      <span><b>08.12</b> 이벤트 시작</span><span class="period-track" id="periodTrack" role="progressbar" aria-label="출석 진행률" aria-valuemin="0" aria-valuemax="21"><span class="period-progress" id="periodProgress"></span><span class="period-label" id="periodLabel">0/21</span></span><span><b>09.15</b> 이벤트 종료</span>
-    </div>
-    <div class="weekdays"><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div><div class="sun">일</div></div>
-    <div class="days" id="calendarDays"></div>
-  </div>
-
-  <details class="rewards">
-    <summary>
-      <span class="summary-copy">회차별 기본 보상</span>
-      <span class="chevron" aria-hidden="true"></span>
-    </summary>
-    <div class="rewardtable" id="rewardTable"></div>
-  </details>
-
-  <footer class="footer">
-    <span>비공식 팬메이드 도구이며 Blizzard Entertainment 및 Nexon Korea와 제휴하지 않습니다.</span>
-    <span>이미지 출처: <a href="https://overwatch.nexon.com/" target="_blank" rel="noopener noreferrer">Nexon Overwatch</a> · <a href="https://overwatch.fandom.com/wiki/Overwatch_Wiki" target="_blank" rel="noopener noreferrer">Overwatch Wiki</a> · <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></span>
-    <span>Overwatch 및 관련 자산의 권리는 Blizzard Entertainment에 있습니다.</span>
-  </footer>
-</div>
-
-<div id="drawerBg" class="drawer-bg"></div>
-<aside id="drawer" class="drawer">
-  <div id="drawerDragHandle" class="drawer-drag-handle" aria-hidden="true"></div>
-  <button id="closeDrawer" class="close">닫기</button>
-  <div class="eyebrow" id="dEyebrow">DAY DETAIL</div>
-  <h3 id="dTitle"></h3>
-  <div class="dateLine" id="dDate"></div>
-  <div id="dContent"></div>
-</aside>
-
-<script>
-const EVENT_START="2026-08-12", EVENT_END="2026-09-15";
-const REWARDS=[null, {"name": "스프레이 · 유나 (D.Mon)", "wp": 10, "type": "spray"}, {"name": "전리품 상자 ×3", "wp": 20, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 30, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 40, "type": "loot"}, {"name": "전리품 상자 ×3", "wp": 50, "type": "loot"}, {"name": "무기 장식품 · 비스트의 검", "wp": 60, "type": "charm"}, {"name": "특급 전리품 상자 ×2", "wp": 70, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 90, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 110, "type": "epic"}, {"name": "특급 전리품 상자 ×2", "wp": 130, "type": "epic"}, {"name": "크레딧 250", "wp": 150, "type": "credits"}, {"name": "플레이어 아이콘 · 물어와!", "wp": 150, "type": "playericon"}, {"name": "배틀 패스 1단계", "wp": 190, "type": "battlepass"}, {"name": "전설 전리품 상자 ×1", "wp": 210, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 240, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 270, "type": "legendary"}, {"name": "전설 전리품 상자 ×1", "wp": 300, "type": "legendary"}, {"name": "스킨 · 태극기 (D.Va)", "wp": 330, "type": "skin"}, {"name": "프로필 카드 · 비스트 출격!", "wp": 360, "type": "namecard"}, {"name": "신화 프리즘 ×5", "wp": 390, "type": "prism"}, {"name": "신화 프리즘 ×15", "wp": 420, "type": "prism"}];
-const WEEKENDS=[{"id": "w1", "name": "1주차 PC방 이벤트", "dates": ["2026-08-29", "2026-08-30"], "skin": "알로하 포르드페 · 마우가", "skinImage": "./assets/skins/mauga-aloha-fordfe.png", "epic": 3, "legendary": 3, "prisms": 30}, {"id": "w2", "name": "2주차 PC방 이벤트", "dates": ["2026-09-05", "2026-09-06"], "skin": "어반 호퍼 · 루시우", "skinImage": "./assets/skins/lucio-urban-hopper.png", "epic": 3, "legendary": 3, "prisms": 30}, {"id": "w3", "name": "3주차 PC방 이벤트", "dates": ["2026-09-12", "2026-09-13"], "skin": "심연 방랑자 · 벤처", "skinImage": "./assets/skins/venture-voidwalker-white.png", "skinThumbnailImage": "./assets/skins/venture-voidwalker-white-face.png", "skinImageClass": "skin-portrait", "epic": 5, "legendary": 5, "prisms": 50}];
-const WEEKEND_SKIN_THUMBNAILS=Object.freeze({
-  w1:"./assets/skins/mauga-aloha-fordfe-face.png",
-  w2:"./assets/skins/lucio-urban-hopper-face.png"
-});
-const ICONS={"loot":"./assets/icons/loot-box-ow2.png","epic":"./assets/icons/epic-loot-box.png","legendary":"./assets/icons/legendary-loot-box.png","credits":"./assets/icons/credits.svg","battlepass":"./assets/icons/battle-pass-icon.png","prism":"./assets/icons/mythic-prism.png","playericon":"./assets/icons/player-icon-fetch.png","spray":"./assets/icons/reward-spray-yuna-dmon.png","charm":"./assets/icons/reward-charm-beast-sword.png","skin":"./assets/icons/dva-taegeukgi-face.png","namecard":"./assets/icons/reward-namecard-beast-sortie.png"};
-const SOURCE={dva:"https://overwatch.nexon.com/news/event/708/%EC%88%98%EC%A0%95-%EB%9F%B0%EC%B9%AD-%EA%B8%B0%EB%85%90-d-va%EC%99%80-%ED%95%A8%EA%BB%98-%EC%98%A4%ED%94%88-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%8B%9C%EC%9E%91-%EC%9D%B4%EB%B2%A4%ED%8A%B8-3%EC%A2%85-%EC%95%88%2525252525EB",pc:"https://overwatch.nexon.com/news/event/804/%EC%A3%BC%EB%A7%90-pc%EB%B0%A9-%EC%98%A4%EB%A9%B4-%EB%84%A5%EC%8A%A8%EC%9D%B4-%EC%8F%9C%EB%8B%A4-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%95%88%EB%82%B4",xbox:"https://www.xbox.com/ko-KR/games/store/100/9PC7VFGX7QB7"};
-
-const AppConfig=Object.freeze({
-  eventStart:EVENT_START,
-  eventEnd:EVENT_END,
-  rewards:REWARDS,
-  weekends:WEEKENDS,
-  weekendSkinThumbnails:WEEKEND_SKIN_THUMBNAILS,
-  icons:ICONS,
-  source:SOURCE,
-  dayNames:Object.freeze(["일","월","화","수","목","금","토"]),
-  fallbackLabels:Object.freeze({spray:"SPR",loot:"BOX",epic:"EPIC",legendary:"LEG",credits:"CR",playericon:"ICON",battlepass:"BP",charm:"CHARM",skin:"SKIN",namecard:"CARD",prism:"◇"})
-});
-
-const Dom=Object.freeze({
-  qs(selector,root=document){return root.querySelector(selector)},
-  make(tag,className=""){const element=document.createElement(tag);if(className) element.className=className;return element}
-});
-
-const DateUtil=Object.freeze({
-  pad(value){return String(value).padStart(2,"0")},
-  isIsoDate(value){return typeof value==="string" && /^\d{4}-\d{2}-\d{2}$/.test(value)},
-  parse(value){const [year,month,date]=value.split("-").map(Number);return new Date(year,month-1,date,12)},
-  addDays(value,days){const date=DateUtil.parse(value);date.setDate(date.getDate()+days);return DateUtil.key(date)},
-  key(date){return `${date.getFullYear()}-${DateUtil.pad(date.getMonth()+1)}-${DateUtil.pad(date.getDate())}`},
-  range(start,end){
-    const dates=[],cursor=DateUtil.parse(start),last=DateUtil.parse(end);
-    while(cursor<=last){dates.push(DateUtil.key(cursor));cursor.setDate(cursor.getDate()+1)}
-    return dates;
-  },
-  format(value){const date=DateUtil.parse(value);return `${date.getMonth()+1}월 ${date.getDate()}일 (${AppConfig.dayNames[date.getDay()]})`}
-});
-
-const Formatter=Object.freeze({
-  number(value){return value.toLocaleString("ko-KR")}
-});
-
-const Html=Object.freeze({
-  escape(value){
-    return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-  }
-});
-
-const AttendanceModel=Object.freeze({
-  normalizeInput(input){
-    const firstDate=AttendanceModel.clampDate(DateUtil.isIsoDate(input.firstDate)?input.firstDate:AppConfig.eventStart);
-    const attendanceOverrides={};
-    for(const [date,attend] of Object.entries(input.attendanceOverrides||{})){
-      if(DateUtil.isIsoDate(date) && date>firstDate && date<=AppConfig.eventEnd && typeof attend==="boolean") attendanceOverrides[date]=attend;
-    }
-    const pcAttendanceOverrides={};
-    for(const [date,isPc] of Object.entries(input.pcAttendanceOverrides||{})){
-      if(DateUtil.isIsoDate(date) && date>=firstDate && date<=AppConfig.eventEnd && typeof isPc==="boolean") pcAttendanceOverrides[date]=isPc;
-    }
-    return {firstDate,attendanceOverrides,pcAttendanceOverrides};
-  },
-  clampDate(value){
-    if(value<AppConfig.eventStart) return AppConfig.eventStart;
-    if(value>AppConfig.eventEnd) return AppConfig.eventEnd;
-    return value;
-  },
-  pcBonus(round){return round>=1 && round<=21?AppConfig.rewards[round].wp:0},
-  buildWeekendPlans(input){
-    const plans=[],pcVisitMap={};
-    for(const weekend of AppConfig.weekends){
-      const accessible=weekend.dates.filter(date=>date>=input.firstDate && date<=AppConfig.eventEnd);
-      if(!accessible.length){
-        plans.push({...weekend,selected:false,accessible,reason:"1회차 첫 출석일 이전이에요"});
-        continue;
-      }
-
-      for(const date of accessible) pcVisitMap[date]={weekendId:weekend.id,manual:false};
-      plans.push({...weekend,selected:true,accessible});
-    }
-    return {plans,pcVisitMap};
-  },
-  buildAttendanceSchedule(firstDate,pcVisitMap,attendanceOverrides,requestedTarget){
-    const dates=DateUtil.range(firstDate,AppConfig.eventEnd);
-    const totalRounds=AppConfig.rewards.length-1;
-    const availableCount=dates.filter(date=>attendanceOverrides[date]!==false).length;
-    const target=Math.max(0,Math.min(Number.isInteger(requestedTarget)?requestedTarget:totalRounds,totalRounds,availableCount));
-    if(!dates.length) return {target:0,schedule:{}};
-
-    const dp=Array.from({length:dates.length+1},()=>Array(target+1).fill(null));
-    dp[0][0]={score:0,prev:null,action:null};
-
-    for(let i=0;i<dates.length;i++){
-      for(let round=0;round<=target;round++){
-        const current=dp[i][round];
-        if(!current) continue;
-        const date=dates[i];
-        const override=attendanceOverrides[date];
-
-        if((i!==0 || target===0) && override!==true){
-          const skip={score:current.score,prev:round,action:"skip"};
-          if(!dp[i+1][round] || skip.score>dp[i+1][round].score) dp[i+1][round]=skip;
-        }
-
-        if(round<target && override!==false){
-          const nextRound=round+1;
-          const bonus=pcVisitMap[date]?AttendanceModel.pcBonus(nextRound):0;
-          const tieBreaker=(dates.length-i)*0.000001;
-          const attend={score:current.score+bonus+tieBreaker,prev:round,action:"attend"};
-          if(!dp[i+1][nextRound] || attend.score>dp[i+1][nextRound].score) dp[i+1][nextRound]=attend;
-        }
-      }
-    }
-
-    const schedule={};
-    let round=target;
-    for(let i=dates.length;i>0;i--){
-      const node=dp[i][round],date=dates[i-1];
-      if(node.action==="attend"){
-        schedule[date]={attend:true,round};
-        round=node.prev;
-      }else{
-        schedule[date]={attend:false,round:null};
-        round=node.prev;
-      }
-    }
-    return {target,schedule};
-  },
-  calculatePlan(rawInput){
-    const input=AttendanceModel.normalizeInput(rawInput);
-    const {plans,pcVisitMap:weekendPcVisitMap}=AttendanceModel.buildWeekendPlans(input);
-    const pcVisitMap={...weekendPcVisitMap};
-    for(const [date,isPc] of Object.entries(input.pcAttendanceOverrides)){
-      if(isPc) pcVisitMap[date]=weekendPcVisitMap[date]||{weekendId:null,manual:true};
-      else delete pcVisitMap[date];
-    }
-    const {target,schedule}=AttendanceModel.buildAttendanceSchedule(input.firstDate,pcVisitMap,input.attendanceOverrides,rawInput.attendanceTarget);
-
-    let attendanceCount=0;
-    let baseWp=0;
-    let pcWp=0;
-    const pcEventDates=new Set(AppConfig.weekends.flatMap(weekend=>weekend.dates));
-    let finalSixPcCount=0;
-    for(const [date,day] of Object.entries(schedule)){
-      if(day.attend){
-        attendanceCount++;
-        baseWp+=AppConfig.rewards[day.round].wp;
-      }
-      if(day.attend && pcVisitMap[date]){
-        pcWp+=AttendanceModel.pcBonus(day.round);
-        if(pcEventDates.has(date)) finalSixPcCount++;
-      }
-    }
-
-    const finalSixOnPc=finalSixPcCount===pcEventDates.size;
-
-    return {
-      input,
-      plans,
-      pcVisitMap,
-      target,
-      schedule,
-      totals:{attendanceCount,attendanceTotal:AppConfig.rewards.length-1,baseWp,pcWp,finalSixPcCount,finalSixOnPc}
-    };
-  },
-  planForDate(date,plans){return plans.find(plan=>plan.dates.includes(date))}
-});
-
-class PlannerViewModel{
-  constructor(model){
-    this.model=model;
-    this.plan=null;
-    this.attendanceOverrides={};
-    this.pcAttendanceOverrides={};
-    this.attendanceTarget=0;
-  }
-
-  update(rawInput){
-    const input=this.model.normalizeInput(rawInput);
-    if(this.plan && this.plan.input.firstDate!==input.firstDate){
-      this.attendanceOverrides={};
-      this.pcAttendanceOverrides={};
-      this.attendanceTarget=0;
-    }
-    return this.recalculate(input.firstDate);
-  }
-
-  recalculate(firstDate){
-    this.plan=this.model.calculatePlan({
-      firstDate,
-      attendanceOverrides:this.attendanceOverrides,
-      pcAttendanceOverrides:this.pcAttendanceOverrides,
-      attendanceTarget:this.attendanceTarget
-    });
-    this.attendanceTarget=this.plan.target;
-    return this.pageState();
-  }
-
-  isAttendanceEmpty(){
-    return Boolean(this.plan) && this.plan.totals.attendanceCount===0 && this.attendanceTarget===0;
-  }
-
-  isPcEventDate(date){
-    return AppConfig.weekends.some(weekend=>weekend.dates.includes(date));
-  }
-
-  resetPcAttendanceOverrides(firstDate){
-    return Object.fromEntries(
-      AppConfig.weekends
-        .flatMap(weekend=>weekend.dates)
-        .filter(date=>date>=firstDate && date<=AppConfig.eventEnd)
-        .map(date=>[date,false])
-    );
-  }
-
-  autoPlace(rawInput){
-    const input=this.model.normalizeInput(rawInput);
-    this.attendanceOverrides={};
-    this.pcAttendanceOverrides={};
-    this.attendanceTarget=null;
-    return this.recalculate(input.firstDate);
-  }
-
-  snapshotAttendanceOverrides(){
-    return Object.fromEntries(
-      Object.entries(this.plan.schedule)
-        .filter(([date])=>date!==this.plan.input.firstDate)
-        .map(([date,day])=>[date,Boolean(day.attend)])
-    );
-  }
-
-  removalCandidate(selectedDate){
-    return Object.entries(this.plan.schedule)
-      .filter(([date,day])=>date!==selectedDate && date!==this.plan.input.firstDate && day.attend)
-      .sort(([leftDate],[rightDate])=>{
-        const pcPriority=Number(Boolean(this.plan.pcVisitMap[leftDate]))-Number(Boolean(this.plan.pcVisitMap[rightDate]));
-        return pcPriority || rightDate.localeCompare(leftDate);
-      })
-      .at(0)?.[0]||null;
-  }
-
-  removePcVisitOverride(overrides,date){
-    if(this.isPcEventDate(date)) overrides[date]=false;
-    else delete overrides[date];
-  }
-
-  beginAttendanceAt(date){
-    const firstDate=AttendanceModel.clampDate(date);
-    this.attendanceOverrides={};
-    this.pcAttendanceOverrides=this.resetPcAttendanceOverrides(firstDate);
-    this.attendanceTarget=1;
-    return this.recalculate(firstDate);
-  }
-
-  toggleAttendance(date){
-    if(!this.plan) return this.pageState();
-
-    if(this.isAttendanceEmpty()) return this.beginAttendanceAt(date);
-
-    if(!this.plan.schedule[date]) return this.pageState();
-
-    if(date===this.plan.input.firstDate && this.plan.schedule[date].attend){
-      const nextFirstDate=DateUtil.addDays(date,1);
-      if(nextFirstDate>AppConfig.eventEnd) return this.pageState();
-      this.attendanceOverrides={};
-      this.pcAttendanceOverrides={};
-      this.attendanceTarget=null;
-      return this.recalculate(nextFirstDate);
-    }
-
-    if(date<this.plan.input.firstDate) return this.pageState();
-
-    const nextAttend=!this.plan.schedule[date].attend;
-    const nextOverrides=this.snapshotAttendanceOverrides();
-    const nextPcOverrides={...this.pcAttendanceOverrides};
-    const totalRounds=AppConfig.rewards.length-1;
-    const replacingAttendance=nextAttend && this.plan.totals.attendanceCount>=totalRounds;
-
-    if(replacingAttendance){
-      const removalDate=this.removalCandidate(date);
-      if(!removalDate) return this.pageState();
-      nextOverrides[removalDate]=false;
-      this.removePcVisitOverride(nextPcOverrides,removalDate);
-    }
-
-    nextOverrides[date]=nextAttend;
-    if(!nextAttend){
-      this.removePcVisitOverride(nextPcOverrides,date);
-    }
-    const availableCount=DateUtil.range(this.plan.input.firstDate,AppConfig.eventEnd).filter(item=>nextOverrides[item]!==false).length;
-    const targetDelta=nextAttend?(replacingAttendance?0:1):-1;
-    const nextTarget=Math.max(0,Math.min(totalRounds,availableCount,this.attendanceTarget+targetDelta));
-    const forcedAttendCount=Object.values(nextOverrides).filter(value=>value===true).length;
-    if(nextAttend && forcedAttendCount>nextTarget) return this.pageState();
-
-    this.attendanceOverrides=nextOverrides;
-    this.pcAttendanceOverrides=nextPcOverrides;
-    this.attendanceTarget=nextTarget;
-    return this.recalculate(this.plan.input.firstDate);
-  }
-
-  resetAttendance(){
-    if(!this.plan) return this.pageState();
-
-    const firstDate=this.plan.input.firstDate;
-    this.attendanceOverrides={};
-    this.pcAttendanceOverrides=this.resetPcAttendanceOverrides(firstDate);
-    this.attendanceTarget=0;
-    return this.recalculate(firstDate);
-  }
-
-  togglePcAttendance(date){
-    const day=this.plan?.schedule[date];
-    const visit=this.plan?.pcVisitMap[date];
-    if(!day?.attend) return this.pageState();
-
-    const nextIsPc=!Boolean(visit);
-    const isEventDate=AppConfig.weekends.some(weekend=>weekend.dates.includes(date));
-    if(isEventDate && !nextIsPc) this.attendanceOverrides={...this.attendanceOverrides,[date]:true};
-    this.pcAttendanceOverrides={...this.pcAttendanceOverrides,[date]:nextIsPc};
-    return this.recalculate(this.plan.input.firstDate);
-  }
-
-  pageState(){
-    const {input,totals}=this.plan;
-    return {
-      input,
-      summary:{
-        finalSix:`${totals.finalSixPcCount} / 6`,
-        wpTotal:`+${Formatter.number(totals.baseWp+totals.pcWp)}`,
-        baseWp:Formatter.number(totals.baseWp),
-        pcWp:Formatter.number(totals.pcWp)
-      },
-      warning:"",
-      calendarCells:this.calendarCells(),
-      calendarProgress:{value:totals.attendanceCount,total:totals.attendanceTotal}
-    };
-  }
-
-  calendarCells(){
-    const cells=[],eventStart=DateUtil.parse(AppConfig.eventStart);
-    const startOffset=(eventStart.getDay()+6)%7;
-    for(let i=0;i<startOffset;i++) cells.push({type:"blank"});
-
-    for(const date of DateUtil.range(AppConfig.eventStart,AppConfig.eventEnd)){
-      cells.push(this.dayCell(date));
-    }
-
-    const total=startOffset+DateUtil.range(AppConfig.eventStart,AppConfig.eventEnd).length;
-    const trailing=(7-(total%7))%7;
-    for(let i=0;i<trailing;i++) cells.push({type:"blank"});
-    return cells;
-  }
-
-  dayCell(date){
-    const parsed=DateUtil.parse(date);
-    const before=date<this.plan.input.firstDate && !this.isAttendanceEmpty();
-    const schedule=this.plan.schedule[date];
-    const visit=this.plan.pcVisitMap[date];
-    const eventWeekend=AppConfig.weekends.find(weekend=>weekend.dates.includes(date));
-    const reward=schedule?.attend?AppConfig.rewards[schedule.round]:null;
-    const status=schedule?.attend?(visit?"pc":"home"):"skip";
-    const badges=[];
-    let title;
-
-    if(schedule?.attend){
-      title=`${schedule.round}회차 · ${visit?"PC방 출석":"일반 출석"}`;
-      badges.push({kind:"home",text:`+${reward.wp} WP`});
-      if(visit) badges.push({kind:"good",text:`PC방 +${reward.wp} WP`});
-    }else{
-      title="미출석";
-      if(eventWeekend) badges.push({kind:"pc",text:"PC방 이벤트"});
-    }
-
-    return {
-      type:"day",
-      date,
-      status,
-      disabled:before,
-      eventStart:date===AppConfig.eventStart,
-      eventEnd:date===AppConfig.eventEnd,
-      fixedPcEvent:Boolean(eventWeekend),
-      pcEventStart:Boolean(eventWeekend && eventWeekend.dates[0]===date),
-      pcEventEnd:Boolean(eventWeekend && eventWeekend.dates.at(-1)===date),
-      dateLabel:`${parsed.getMonth()+1}.${parsed.getDate()}`,
-      calendarReward:reward?{name:reward.name,iconUrl:AppConfig.icons[reward.type]||"",fallback:AppConfig.fallbackLabels[reward.type]||"ITEM"}:null,
-      title,
-      badges
-    };
-  }
-
-  rewardRows(){
-    return AppConfig.rewards.slice(1).map((reward,index)=>({
-      round:index+1,
-      item:reward,
-      iconUrl:AppConfig.icons[reward.type]||"",
-      fallback:AppConfig.fallbackLabels[reward.type]||"ITEM"
-    }));
-  }
-
-  dayDetail(date){
-    const schedule=this.plan.schedule[date];
-    const visit=this.plan.pcVisitMap[date];
-    const weekend=this.model.planForDate(date,this.plan.plans);
-    const reward=schedule?.attend?AppConfig.rewards[schedule.round]:null;
-    return {
-      eyebrow:visit?"PC BANG DAY":"ATTENDANCE DAY",
-      title:schedule?.attend?`${schedule.round}회차 ${visit?"PC방 출석":"일반 출석"}`:"미출석",
-      dateText:DateUtil.format(date),
-      attendanceControl:{
-        checked:Boolean(schedule?.attend),
-        disabled:date===AppConfig.eventEnd,
-      },
-      pcAttendanceControl:{
-        checked:Boolean(visit),
-        disabled:!schedule?.attend
-      },
-      attendance:reward?this.attendanceDetail(reward,visit):null,
-      weekend:this.weekendDetail(weekend,visit),
-      officialLink:{href:AppConfig.source.dva,label:"출석 이벤트 공식 공지 ↗"}
-    };
-  }
-
-  attendanceDetail(reward,visit){
-    const rows=[
-      {label:"기본 WP",value:`+${reward.wp} WP`},
-      {label:"PC방 보너스 WP",value:`+${reward.wp} WP`,locked:!visit}
+  <div id="scrim" class="scrim" aria-hidden="true"></div>
+  <aside id="eventPanel" class="event-panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" aria-hidden="true"><div class="panel-head"><div><span id="panelLabel" class="panel-label">EVENT</span><h2 id="panelTitle">이벤트 정보</h2></div><button id="panelClose" class="panel-close" type="button" aria-label="상세 닫기">×</button></div><div id="panelContent" class="panel-content"></div></aside>
+  <script>
+    const SOURCES={events:"https://overwatch.nexon.com/news/event",launch:"https://overwatch.nexon.com/news/event/708/",pcBang:"https://overwatch.nexon.com/news/event/804/",overwatchDay:"https://overwatch.nexon.com/event/overwatchday",worldCup:"https://overwatch.blizzard.com/ko-kr/news/24246204/2026-%EC%98%A4%EB%B2%84%EC%9B%8C%EC%B9%98-%EC%9B%94%EB%93%9C%EC%BB%B5/",drops:"https://overwatch.blizzard.com/ko-kr/twitch-drops/",esports:"https://esports.overwatch.com/ko-kr/"};
+    /* Link audit: the former Blizzard Drops URL is retired, and the current e-sports home fails to load. */
+    SOURCES.drops="https://www.twitch.tv/drops/campaigns";
+    SOURCES.esports=SOURCES.worldCup;
+    SOURCES.prediction="https://overwatch.nexon.com/news/event/802/";
+    SOURCES.story="https://overwatch.nexon.com/news/event/706/";
+    const ICONS={spray:"./assets/icons/reward-spray-yuna-dmon.png",loot:"./assets/icons/loot-box-ow2.png",epic:"./assets/icons/epic-loot-box.png",legendary:"./assets/icons/legendary-loot-box.png",charm:"./assets/icons/reward-charm-beast-sword.png",credits:"./assets/icons/credits.svg",player:"./assets/icons/player-icon-fetch.png",pass:"./assets/icons/battle-pass-icon.png",skin:"./assets/icons/dva-taegeukgi-face.png",card:"./assets/icons/reward-namecard-beast-sortie.png",prism:"./assets/icons/mythic-prism.png"};
+    const ATTENDANCE_REWARDS=[[1,"스프레이 - 유나(D.Mon)",10,"spray"],[2,"전리품 상자 3개",20,"loot"],[3,"전리품 상자 3개",30,"loot"],[4,"전리품 상자 3개",40,"loot"],[5,"전리품 상자 3개",50,"loot"],[6,"무기 장식품 - 비스트의 검",60,"charm"],[7,"특급 전리품 상자 2개",70,"epic"],[8,"특급 전리품 상자 2개",90,"epic"],[9,"특급 전리품 상자 2개",110,"epic"],[10,"특급 전리품 상자 2개",130,"epic"],[11,"크레딧 250",150,"credits"],[12,"플레이어 아이콘 - 물어와!",150,"player"],[13,"배틀 패스 1단계",190,"pass"],[14,"전설 전리품 상자 1개",210,"legendary"],[15,"전설 전리품 상자 1개",240,"legendary"],[16,"전설 전리품 상자 1개",270,"legendary"],[17,"전설 전리품 상자 1개",300,"legendary"],[18,"스킨 - 태극기(D.Va)",330,"skin"],[19,"프로필 카드 - 비스트 출격!",360,"card"],[20,"신화 프리즘 5개",390,"prism"],[21,"신화 프리즘 15개",420,"prism"]];
+    const PC_WEEK_REWARDS=[{week:"1주차",range:"8/29(토)–8/30(일)",skin:"알로하 포르드페(마우가)",image:"./assets/skins/mauga-aloha-fordfe.png",epic:3,legendary:3,prism:30},{week:"2주차",range:"9/5(토)–9/6(일)",skin:"어반 호퍼(루시우)",image:"./assets/skins/lucio-urban-hopper.png",epic:3,legendary:3,prism:30},{week:"3주차",range:"9/12(토)–9/13(일)",skin:"심연 방랑자(벤처)",image:"./assets/skins/venture-voidwalker-white.png",epic:5,legendary:5,prism:50}];
+    const EVENTS=[
+      {id:"login",title:"넥슨 첫 로그인 보상",type:"game",label:"게임·참여",color:"#f06414",start:"2026-08-12",end:"2026-08-23",summary:"넥슨 오버워치 첫 로그인 플레이어를 위한 공식 기념 보상입니다.",source:"넥슨 오버워치",benefits:[["참여","넥슨 계정으로 첫 로그인"],["보상","공식 이벤트 페이지에서 확인"]],link:SOURCES.events},
+      {id:"launch",title:"D.Va와 함께, 오픈 이벤트",type:"game",label:"게임·참여",color:"#f06414",start:"2026-08-12",end:"2026-09-15",summary:"매일 출석해 회차별 보상과 워치 포인트(WP)를 획득하고 D.Va의 교환소를 이용하세요.",source:"넥슨 오버워치 공식 공지",link:SOURCES.launch,detail:"attendance"},
+      {id:"story",title:"오버워치와 함께한 순간",type:"game",label:"게임·참여",color:"#f06414",start:"2026-08-12",end:"2026-08-25",summary:"오버워치와 함께한 추억·사진·응원 메시지를 모집하는 넥슨 서비스 기념 이벤트입니다.",source:"넥슨 오버워치",benefits:[["참여","사연과 사진을 공식 양식으로 제출"],["마감","8월 25일"]],link:SOURCES.events},
+      {id:"prediction",title:"OWWC 승부예측",type:"esports",label:"이스포츠",color:"#9c72df",start:"2026-08-14",end:"2026-08-19",summary:"오버워치 월드컵 경기 결과를 예측하고 이벤트에 참여하세요.",source:"오버워치 월드컵",benefits:[["참여","공식 월드컵 이벤트 페이지"],["기간","8월 14일–19일"]],link:SOURCES.worldCup},
+      {id:"prediction-reward",title:"OWWC 승부예측 보상 수령",type:"esports",label:"이스포츠",color:"#9c72df",start:"2026-08-24",end:"2026-08-30",summary:"승부예측 참여 보상을 수령할 수 있는 공식 기간입니다.",source:"오버워치 월드컵",benefits:[["대상","승부예측 참여자"],["수령","공식 월드컵 안내에서 확인"]],link:SOURCES.worldCup},
+      {id:"season-drops",title:"시즌 4 Twitch Drops",type:"drops",label:"Twitch Drops",color:"#2b9ad8",start:"2026-08-12",end:"2026-08-20",summary:"지정된 방송을 시청해 시즌 4 Twitch Drops 보상을 획득하세요.",source:"오버워치 공식",benefits:[["참여","Battle.net과 Twitch 계정 연결"],["수령","Twitch Drops 인벤토리에서 수령"]],link:SOURCES.drops},
+      {id:"group-drops",title:"OWWC 2026 그룹 스테이지 Drops",type:"drops",label:"Twitch Drops",color:"#2b9ad8",start:"2026-08-20",end:"2026-08-23",summary:"OWWC 그룹 스테이지 공식 방송 시청 보상입니다.",source:"오버워치 이스포츠",benefits:[["참여","공식 이스포츠 방송 시청"],["수령","연결한 Twitch 인벤토리"]],link:SOURCES.esports},
+      {id:"pcbang",title:"주말 PC방 이벤트",type:"pc",label:"PC방",color:"#20a179",start:"2026-08-29",end:"2026-09-13",dateRanges:[["2026-08-29","2026-08-30"],["2026-09-05","2026-09-06"],["2026-09-12","2026-09-13"]],summary:"주말 넥슨 PC방 접속과 누적 플레이 시간에 따라 주차별 스킨·전리품·프리즘을 받습니다.",source:"넥슨 오버워치 공식 공지",link:SOURCES.pcBang,detail:"pc"},
+      {id:"final-drops",title:"OWWC 2026 파이널 Drops",type:"drops",label:"Twitch Drops",color:"#2b9ad8",start:"2026-09-12",end:"2026-09-13",summary:"OWWC 파이널 공식 방송 시청으로 열 수 있는 Twitch Drops 기회입니다.",source:"오버워치 이스포츠",benefits:[["참여","공식 파이널 방송 시청"],["수령","Twitch Drops 인벤토리"]],link:SOURCES.esports},
+      {id:"overwatch-day",title:"2026 오버워치 데이",type:"game",label:"게임·참여",color:"#f06414",start:"2026-08-03",end:"2026-08-23",summary:"부산 벡스코에서 열리는 오프라인 행사입니다. 사전 신청과 현장 체험 프로그램을 확인하세요.",source:"넥슨 오버워치",benefits:[["장소","부산 벡스코"],["참여","사전 신청·현장 프로그램"]],link:SOURCES.overwatchDay}
     ];
-    return {
-      heading:"D.Va의 매일 접속해! 보상",
-      reward:{label:"회차 보상",type:reward.type,itemName:reward.name},
-      rows
-    };
-  }
-
-  weekendDetail(weekend,visit){
-    if(visit && weekend){
-      return {
-        mode:"selected",
-        heading:`${weekend.name} 보상`,
-        skin:{name:weekend.skin,imageUrl:weekend.skinImage,imageClass:weekend.skinImageClass||""},
-        rewards:[
-          {label:"주말 접속 보상",type:"skin",itemName:weekend.skin,imageUrl:AppConfig.weekendSkinThumbnails[weekend.id]||weekend.skinThumbnailImage||weekend.skinImage},
-          {label:"누적 1시간",type:"epic",itemName:`특급 전리품 상자 ×${weekend.epic}`},
-          {label:"누적 2시간",type:"legendary",itemName:`전설 전리품 상자 ×${weekend.legendary}`},
-          {label:"누적 3시간",type:"prism",itemName:`신화 프리즘 ×${weekend.prisms}`}
-        ],
-        officialLink:{href:AppConfig.source.pc,label:"PC방 이벤트 공식 공지 ↗"}
-      };
-    }
-
-    return null;
-  }
-}
-
-class PlannerView{
-  constructor(viewModel){
-    this.vm=viewModel;
-    this.drawerDrag=null;
-    this.elements={
-      firstDate:Dom.qs("#firstDate"),
-      autoPlace:Dom.qs("#autoPlace"),
-      resetAttendance:Dom.qs("#resetAttendance"),
-      warning:Dom.qs("#warning"),
-      calendarDays:Dom.qs("#calendarDays"),
-      periodTrack:Dom.qs("#periodTrack"),
-      periodProgress:Dom.qs("#periodProgress"),
-      periodLabel:Dom.qs("#periodLabel"),
-      rewardTable:Dom.qs("#rewardTable"),
-      drawerBg:Dom.qs("#drawerBg"),
-      drawer:Dom.qs("#drawer"),
-      drawerDragHandle:Dom.qs("#drawerDragHandle"),
-      closeDrawer:Dom.qs("#closeDrawer"),
-      drawerEyebrow:Dom.qs("#dEyebrow"),
-      drawerTitle:Dom.qs("#dTitle"),
-      drawerDate:Dom.qs("#dDate"),
-      drawerContent:Dom.qs("#dContent"),
-      metrics:{
-        finalSix:Dom.qs("#mFinalSix"),
-        wpTotal:Dom.qs("#mWpTotal"),
-        baseWp:Dom.qs("#mBaseWp"),
-        pcWp:Dom.qs("#mPcWp")
-      }
-    };
-  }
-
-  init(){
-    this.bindEvents();
-    this.renderRewardTable(this.vm.rewardRows());
-    this.refresh();
-  }
-
-  bindEvents(){
-    this.elements.firstDate.addEventListener("change",()=>{
-      if(this.vm.isAttendanceEmpty()) this.refresh();
-    });
-    this.elements.autoPlace.addEventListener("click",()=>this.autoPlace());
-    this.elements.resetAttendance.addEventListener("click",()=>this.resetAttendance());
-    this.elements.closeDrawer.addEventListener("click",()=>this.closeDrawer());
-    this.elements.drawerBg.addEventListener("click",()=>this.closeDrawer());
-    this.elements.drawerDragHandle.addEventListener("pointerdown",event=>this.startDrawerDrag(event));
-    this.elements.drawerDragHandle.addEventListener("pointermove",event=>this.moveDrawerDrag(event));
-    this.elements.drawerDragHandle.addEventListener("pointerup",event=>this.endDrawerDrag(event));
-    this.elements.drawerDragHandle.addEventListener("pointercancel",event=>this.endDrawerDrag(event,true));
-    document.addEventListener("keydown",event=>{if(event.key==="Escape") this.closeDrawer()});
-  }
-
-  readInput(){
-    return {firstDate:this.elements.firstDate.value};
-  }
-
-  refresh(){
-    const state=this.vm.update(this.readInput());
-    this.applyNormalizedInput(state.input);
-    this.render(state);
-  }
-
-  resetAttendance(){
-    const state=this.vm.resetAttendance();
-    this.applyNormalizedInput(state.input);
-    this.render(state);
-    this.closeDrawer();
-  }
-
-  autoPlace(){
-    const state=this.vm.autoPlace(this.readInput());
-    this.applyNormalizedInput(state.input);
-    this.render(state);
-    this.closeDrawer();
-  }
-
-  applyNormalizedInput(input){
-    if(this.elements.firstDate.value!==input.firstDate) this.elements.firstDate.value=input.firstDate;
-  }
-
-  render(state){
-    this.renderSummary(state.summary);
-    this.renderWarning(state.warning);
-    this.renderCalendar(state.calendarCells,state.calendarProgress);
-  }
-
-  renderSummary(summary){
-    this.elements.metrics.finalSix.textContent=summary.finalSix;
-    this.elements.metrics.wpTotal.textContent=summary.wpTotal;
-    this.elements.metrics.baseWp.textContent=summary.baseWp;
-    this.elements.metrics.pcWp.textContent=summary.pcWp;
-  }
-
-  renderWarning(message){
-    this.elements.warning.classList.toggle("show",Boolean(message));
-    this.elements.warning.textContent=message;
-  }
-
-  renderCalendar(cells,progress){
-    const percent=progress.total?progress.value/progress.total*100:0;
-    this.elements.periodProgress.style.width=`${percent}%`;
-    this.elements.periodLabel.textContent=`${progress.value}/${progress.total}`;
-    this.elements.periodTrack.setAttribute("aria-valuenow",String(progress.value));
-    this.elements.periodTrack.setAttribute("aria-valuetext",`${progress.value} / ${progress.total}회 출석`);
-    this.elements.calendarDays.innerHTML="";
-    for(const cell of cells){
-      if(cell.type==="blank"){
-        this.elements.calendarDays.appendChild(Dom.make("div","cell blank"));
-        continue;
-      }
-
-      const boundaries=`${cell.eventStart?" event-start":""}${cell.eventEnd?" event-end":""}`;
-      const fixedEvent=cell.fixedPcEvent?" fixed-pc-event":"";
-      const pcEventBounds=`${cell.pcEventStart?" pc-event-start":""}${cell.pcEventEnd?" pc-event-end":""}`;
-      const button=Dom.make("button",`cell ${cell.status}${boundaries}${fixedEvent}${pcEventBounds}`);
-      button.type="button";
-      button.innerHTML=this.calendarCellMarkup(cell);
-      if(!cell.disabled) button.addEventListener("click",()=>this.openDrawer(cell.date));
-      this.elements.calendarDays.appendChild(button);
-    }
-  }
-
-  calendarCellMarkup(cell){
-    const badges=cell.badges.map(badge=>`<span class="tag ${Html.escape(badge.kind)}">${Html.escape(badge.text)}</span>`).join("");
-    const attendance=cell.calendarReward?this.calendarAttendanceMarkup(cell.calendarReward):`<div class="daytitle">${Html.escape(cell.title)}</div>`;
-    return `<div class="date"><span>${Html.escape(cell.dateLabel)}</span></div>
-      ${attendance}<div class="badges">${badges}</div>`;
-  }
-
-  calendarAttendanceMarkup(reward){
-    const hasIcon=Boolean(reward.iconUrl);
-    const icon=hasIcon
-      ?`<img src="${Html.escape(reward.iconUrl)}" alt="${Html.escape(reward.name)} 아이콘" onerror="this.style.display='none';this.previousElementSibling.hidden=false">`
-      :"";
-    return `<span class="attendance-stamp" aria-label="출석 완료">✓</span>
-      <div class="attendance-reward"><span class="calendar-reward-icon"><span class="fallback"${hasIcon?" hidden":""}>${Html.escape(reward.fallback)}</span>${icon}</span></div>
-      <div class="calendar-reward-name">${Html.escape(reward.name)}</div>`;
-  }
-
-  renderRewardTable(rows){
-    this.elements.rewardTable.innerHTML=`<div class="rewardrow head"><div>회차</div><div class="icon">아이콘</div><div>기본 보상</div><div class="wp">기본 WP</div><div class="pcwp">PC방 보너스</div></div>`;
-    for(const row of rows){
-      const element=Dom.make("div","rewardrow");
-      element.innerHTML=`<div>${row.round}회</div>
-        <div class="icon"><div class="reward-icon"><span class="fallback"${row.iconUrl?" hidden":""}>${Html.escape(row.fallback)}</span>${row.iconUrl?`<img src="${Html.escape(row.iconUrl)}" alt="${Html.escape(row.item.name)} 아이콘" onerror="this.style.display='none';this.previousElementSibling.hidden=false">`:""}</div></div>
-        <div>${Html.escape(row.item.name)}</div><div class="wp">${row.item.wp}</div><div class="pcwp">+${row.item.wp} WP</div>`;
-      this.elements.rewardTable.appendChild(element);
-    }
-  }
-
-  openDrawer(date){
-    this.clearDrawerDrag();
-    this.renderDrawer(date);
-    this.elements.drawerBg.classList.add("open");
-    this.elements.drawer.classList.add("open");
-  }
-
-  renderDrawer(date){
-    const detail=this.vm.dayDetail(date);
-    this.elements.drawerEyebrow.textContent=detail.eyebrow;
-    this.elements.drawerTitle.textContent=detail.title;
-    this.elements.drawerDate.textContent=detail.dateText;
-    this.elements.drawerContent.innerHTML=this.drawerMarkup(detail);
-    const redrawDrawer=state=>{
-      this.applyNormalizedInput(state.input);
-      this.render(state);
-      this.renderDrawer(date<this.vm.plan.input.firstDate?this.vm.plan.input.firstDate:date);
-    };
-    const attendanceToggle=Dom.qs("[data-attendance-toggle]",this.elements.drawerContent);
-    if(attendanceToggle){
-      attendanceToggle.addEventListener("change",()=>{
-        redrawDrawer(this.vm.toggleAttendance(date));
-      });
-    }
-    const pcAttendanceToggle=Dom.qs("[data-pc-attendance-toggle]",this.elements.drawerContent);
-    if(pcAttendanceToggle) pcAttendanceToggle.addEventListener("change",()=>redrawDrawer(this.vm.togglePcAttendance(date)));
-  }
-
-  closeDrawer(){
-    this.clearDrawerDrag();
-    this.elements.drawerBg.classList.remove("open");
-    this.elements.drawer.classList.remove("open");
-  }
-
-  startDrawerDrag(event){
-    if(event.isPrimary===false || !this.elements.drawer.classList.contains("open")) return;
-    if(event.pointerType==="mouse" && event.button!==0) return;
-
-    this.drawerDrag={pointerId:event.pointerId,startY:event.clientY,distance:0,startTime:performance.now()};
-    this.elements.drawer.classList.add("dragging");
-    this.elements.drawerDragHandle.setPointerCapture(event.pointerId);
-    event.preventDefault();
-  }
-
-  moveDrawerDrag(event){
-    const drag=this.drawerDrag;
-    if(!drag || event.pointerId!==drag.pointerId) return;
-
-    drag.distance=Math.max(0,event.clientY-drag.startY);
-    this.elements.drawer.style.setProperty("--drawer-drag-offset",`${drag.distance}px`);
-  }
-
-  endDrawerDrag(event,cancelled=false){
-    const drag=this.drawerDrag;
-    if(!drag || event.pointerId!==drag.pointerId) return;
-
-    if(this.elements.drawerDragHandle.hasPointerCapture(event.pointerId)) this.elements.drawerDragHandle.releasePointerCapture(event.pointerId);
-    const drawerHeight=this.elements.drawer.getBoundingClientRect().height;
-    const velocity=drag.distance/Math.max(1,performance.now()-drag.startTime);
-    const shouldClose=!cancelled && (drag.distance>=drawerHeight*.24 || (drag.distance>=96 && velocity>=.85));
-    this.clearDrawerDrag();
-    if(shouldClose) this.closeDrawer();
-  }
-
-  clearDrawerDrag(){
-    this.drawerDrag=null;
-    this.elements.drawer.classList.remove("dragging");
-    this.elements.drawer.style.removeProperty("--drawer-drag-offset");
-  }
-
-  drawerMarkup(detail){
-    let markup=this.attendanceToggleMarkup(detail.attendanceControl);
-    markup+=this.pcAttendanceToggleMarkup(detail.pcAttendanceControl);
-    if(detail.attendance){
-      markup+=`<div class="block"><h4>${Html.escape(detail.attendance.heading)}</h4>
-        ${this.rewardDetailMarkup(detail.attendance.reward)}
-        ${detail.attendance.rows.map(row=>this.lineMarkup(row.label,row.value,row.locked)).join("")}
-      </div>`;
-    }
-
-    if(detail.weekend?.mode==="selected") markup+=this.selectedWeekendMarkup(detail.weekend);
-    if(detail.weekend?.mode==="muted") markup+=`<div class="block"><h4>${Html.escape(detail.weekend.heading)}</h4><div class="mutedbox">${Html.escape(detail.weekend.message)}</div></div>`;
-    if(detail.officialLink) markup+=this.linkMarkup(detail.officialLink);
-    return markup;
-  }
-
-  attendanceToggleMarkup(control){
-    const checked=control.checked?" checked":"";
-    const disabled=control.disabled?" disabled":"";
-    return `<div class="attendance-toggle"><div><b>이 날짜 출석</b></div>
-      <input type="checkbox" data-attendance-toggle aria-label="이 날짜 출석"${checked}${disabled}></div>`;
-  }
-
-  pcAttendanceToggleMarkup(control){
-    const checked=control.checked?" checked":"";
-    const disabled=control.disabled?" disabled":"";
-    return `<div class="attendance-toggle"><div><b>PC방 출석</b></div>
-      <input type="checkbox" data-pc-attendance-toggle aria-label="PC방 출석"${checked}${disabled}></div>`;
-  }
-
-  selectedWeekendMarkup(weekend){
-    return `<div class="block"><h4>${Html.escape(weekend.heading)}</h4>
-      <div class="skin">
-        <img class="${Html.escape(weekend.skin.imageClass)}" src="${Html.escape(weekend.skin.imageUrl)}" alt="${Html.escape(weekend.skin.name)}"
-          onerror="this.style.display='none';this.nextElementSibling.insertAdjacentHTML('afterbegin','<div style=&quot;color:var(--yellow);font-size:9px;margin-bottom:5px&quot;>이미지 표시가 제한됐어요.</div>')">
-        <div class="caption"><b>${Html.escape(weekend.skin.name)}</b><span>PC방 접속 보상 스킨</span></div>
-      </div>
-      ${weekend.rewards.map(reward=>this.rewardDetailMarkup(reward)).join("")}
-      ${this.linkMarkup(weekend.officialLink)}
-      </div>`;
-  }
-
-  lineMarkup(label,value,locked=false){
-    return `<div class="line${locked?" locked":""}"><span>${Html.escape(label)}</span><span>${Html.escape(value)}</span></div>`;
-  }
-
-  rewardDetailMarkup(reward){
-    return `<div class="reward-detail">
-      <div class="reward-left">${this.rewardIconMarkup(reward)}<div class="copy"><small>${Html.escape(reward.label)}</small><b>${Html.escape(reward.itemName)}</b></div></div>
-      <div class="reward-value">${Html.escape(reward.value||"")}</div>
-    </div>`;
-  }
-
-  rewardIconMarkup(reward){
-    if(reward.imageUrl){
-      return `<span class="mini-reward-icon skin-thumb"><span class="fallback" hidden>SKIN</span><img src="${Html.escape(reward.imageUrl)}" alt="${Html.escape(reward.itemName)}" onerror="this.style.display='none';this.previousElementSibling.hidden=false"></span>`;
-    }
-
-    const url=AppConfig.icons[reward.type]||"";
-    const fallback=AppConfig.fallbackLabels[reward.type]||"ITEM";
-    return `<span class="mini-reward-icon"><span class="fallback"${url?" hidden":""}>${Html.escape(fallback)}</span>${url?`<img src="${Html.escape(url)}" alt="${Html.escape(reward.itemName)}" onerror="this.style.display='none';this.previousElementSibling.hidden=false">`:""}</span>`;
-  }
-
-  linkMarkup(link){
-    return `<a class="official" href="${Html.escape(link.href)}" target="_blank" rel="noopener noreferrer">${Html.escape(link.label)}</a>`;
-  }
-}
-
-new PlannerView(new PlannerViewModel(AttendanceModel)).init();
-</script>
+    const eventById=id=>EVENTS.find(event=>event.id===id);
+    Object.assign(eventById("prediction"),{link:SOURCES.prediction,detail:"prediction",benefits:[["참여","그룹별 국가 순위를 선택하고 예측 제출"],["수령","8/24 13:00–8/30 23:59에 적중 보상 수령"]]});
+    Object.assign(eventById("prediction-reward"),{link:SOURCES.prediction,detail:"prediction",benefits:[["대상","OWWC 승부예측 제출 참여자"],["수령","8/30 23:59 전 공식 이벤트 화면에서 수령"]]});
+    Object.assign(eventById("story"),{link:SOURCES.story,detail:"story",benefits:[["참여","계정 연동 후 사연 또는 추억을 1회 제출"],["선정","총 6명 · 넥슨캐시 지급"]]});
+    Object.assign(eventById("overwatch-day"),{detail:"overwatchDay",benefits:[["일시","8/22–8/23 · 11:00–18:00"],["장소","부산 벡스코"],["현장","사전 신청 없이 현장 등록 가능"]]});
+    const FILTERS=[{id:"all",label:"전체"},{id:"game",label:"게임·참여"},{id:"drops",label:"Twitch Drops"},{id:"esports",label:"이스포츠"},{id:"pc",label:"PC방"}],DAYS=["일","월","화","수","목","금","토"],state={filter:"all",selectedDate:null,lastFocused:null};
+    const TAG_META={game:{label:"게임·참여",color:"#f06414"},drops:{label:"Drops",color:"#2b9ad8"},esports:{label:"이스포츠",color:"#9c72df"},pc:{label:"PC방",color:"#20a179"}};
+    FILTERS.forEach(filter=>Object.assign(filter,TAG_META[filter.id]||{color:"#f06414"}));
+    Object.assign(eventById("login"),{tags:["game"]});
+    Object.assign(eventById("launch"),{tags:["game"]});
+    Object.assign(eventById("story"),{tags:["game"]});
+    Object.assign(eventById("prediction"),{tags:["esports","game"]});
+    Object.assign(eventById("prediction-reward"),{tags:["esports","game"]});
+    Object.assign(eventById("season-drops"),{tags:["drops"],streamLinks:[{label:"Twitch 오버워치 방송",href:"https://www.twitch.tv/directory/category/overwatch-2",kind:"twitch"},{label:"Drops 캠페인 현황",href:"https://www.twitch.tv/drops/campaigns",kind:"drops"}],streamNote:"시청 전 Twitch에서 현재 활성화된 오버워치 Drops 캠페인을 확인하세요."});
+    Object.assign(eventById("group-drops"),{tags:["drops","esports"],link:"https://esports.overwatch.com/en-us/news/owwc-group-stage-viewers-guide",streamLinks:[{label:"Twitch · ow_esports",href:"https://www.twitch.tv/ow_esports",kind:"twitch"},{label:"YouTube · Overwatch Esports",href:"https://www.youtube.com/c/ow_esports",kind:"youtube"}],streamNote:"OWWC 그룹 스테이지 공식 시청 가이드에 명시된 Drops 대상 채널입니다."});
+    Object.assign(eventById("pcbang"),{tags:["pc","game"]});
+    Object.assign(eventById("final-drops"),{tags:["drops","esports"],streamLinks:[{label:"Twitch · ow_esports",href:"https://www.twitch.tv/ow_esports",kind:"twitch"},{label:"YouTube · Overwatch Esports",href:"https://www.youtube.com/c/ow_esports",kind:"youtube"}],streamNote:"OWWC 공식 중계 채널입니다. 파이널 Drops 세부 조건은 공식 공지에서 다시 확인하세요."});
+    Object.assign(eventById("overwatch-day"),{tags:["game"]});
+    const dom={filters:document.querySelector("#filters"),timelineBoard:document.querySelector("#timelineBoard"),timelinePeriod:document.querySelector("#timelinePeriod"),calendarGrid:document.querySelector("#calendarGrid"),dayInspector:document.querySelector("#dayInspector"),eventList:document.querySelector("#eventList"),eventCount:document.querySelector("#eventCount"),todayLabel:document.querySelector("#todayLabel"),todayCount:document.querySelector("#todayCount"),periodMeta:document.querySelector("#periodMeta"),liveMeta:document.querySelector("#liveMeta"),goToday:document.querySelector("#goToday"),scrim:document.querySelector("#scrim"),panel:document.querySelector("#eventPanel"),panelLabel:document.querySelector("#panelLabel"),panelTitle:document.querySelector("#panelTitle"),panelContent:document.querySelector("#panelContent"),panelClose:document.querySelector("#panelClose")};
+    const pad=v=>String(v).padStart(2,"0"),keyFromDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,dateFromKey=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d,12)},addDays=(k,n)=>{const d=dateFromKey(k);d.setDate(d.getDate()+n);return keyFromDate(d)},localTodayKey=()=>keyFromDate(new Date),formatDate=(k,o={})=>new Intl.DateTimeFormat("ko-KR",{month:"long",day:"numeric",weekday:"short",...o}).format(dateFromKey(k)),formatShort=k=>{const d=dateFromKey(k);return `${d.getMonth()+1}.${d.getDate()}`},escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"})[c]),rangesOf=e=>e.dateRanges||[[e.start,e.end]],eventOccursOn=(e,k)=>rangesOf(e).some(([s,x])=>k>=s&&k<=x),eventVisible=(e,s,x)=>rangesOf(e).some(([a,b])=>a<=x&&b>=s),activeEvents=()=>EVENTS.filter(e=>state.filter==="all"||e.type===state.filter),windowRange=()=>{const today=localTodayKey();return{today,start:addDays(today,-2),end:addDays(today,60)}};
+    function renderFilters(){dom.filters.innerHTML=FILTERS.map(f=>`<button class="filter${f.id===state.filter?" is-active":""}" data-filter="${f.id}" type="button">${f.label}</button>`).join("");dom.filters.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{state.filter=b.dataset.filter;renderAll()}))}
+    function segment([rawStart,rawEnd],dates){const s=rawStart<dates[0]?dates[0]:rawStart,e=rawEnd>dates.at(-1)?dates.at(-1):rawEnd;if(s>e)return null;return{slot:dates.indexOf(s)+1,span:dates.indexOf(e)-dates.indexOf(s)+1}}
+    function barMarkup(e,dates){return rangesOf(e).map(r=>segment(r,dates)).filter(Boolean).map(s=>`<button class="timeline-bar" type="button" data-event-id="${e.id}" aria-label="${escapeHtml(e.title)} 상세 보기" title="${escapeHtml(e.title)}" style="--event-color:${e.color};grid-column:${s.slot}/span ${s.span}"></button>`).join("")}
+    function renderTimeline(){const {today,start,end}=windowRange(),dates=[];for(let c=start;c<=end;c=addDays(c,1))dates.push(c);const index=dates.indexOf(today),events=activeEvents().filter(e=>eventVisible(e,start,end));const axis=dates.map((d,i)=>{const parsed=dateFromKey(d),show=i===0||i===dates.length-1||parsed.getDate()===1||i%7===0||d===today;return `<span class="timeline-day${d===today?" is-today":""}"><b>${show?formatShort(d):""}</b></span>`}).join("");return `<div class="timeline-axis"><span class="axis-title">EVENT</span><div class="timeline-days" style="--days:${dates.length}">${axis}</div></div>${events.length?events.map(e=>`<div class="timeline-row"><div class="timeline-name" style="--event-color:${e.color}"><b title="${escapeHtml(e.title)}">${escapeHtml(e.title)}</b></div><div class="timeline-track" style="--days:${dates.length};--today-position:${((index+.5)/dates.length)*100}%">${barMarkup(e,dates)}</div></div>`).join(""):'<p class="timeline-empty">선택한 분류의 일정이 없습니다.</p>'}`}
+    function bindEventOpeners(scope){scope.querySelectorAll("[data-event-id]").forEach(b=>b.addEventListener("click",()=>openEvent(EVENTS.find(e=>e.id===b.dataset.eventId),b)))}
+    function monthMarkup(y,m){const first=new Date(y,m,1),offset=first.getDay(),count=new Date(y,m+1,0).getDate(),events=activeEvents(),today=localTodayKey();let cells="";for(let i=0;i<offset;i+=1)cells+='<span class="calendar-day is-blank" aria-hidden="true"></span>';for(let d=1;d<=count;d+=1){const key=`${y}-${pad(m+1)}-${pad(d)}`,on=events.filter(e=>eventOccursOn(e,key)),pins=on.slice(0,4).map(e=>`<i style="--pin:${e.color}"></i>`).join(""),more=on.length>4?`<i class="more">+${on.length-4}</i>`:"";cells+=`<button class="calendar-day${state.selectedDate===key?" is-selected":""}${key===today?" is-today":""}" type="button" data-date="${key}" aria-label="${formatDate(key)}, 이벤트 ${on.length}개"><span class="date-number">${d}</span>${on.length?`<span class="date-event-count">${on.length}</span><span class="date-pins">${pins}${more}</span>`:""}</button>`}const name=new Intl.DateTimeFormat("ko-KR",{month:"long"}).format(first);return `<article class="month"><header class="month-header"><h3>${y}년 ${name}</h3><span>${count} DAYS</span></header><div class="weekday-row">${DAYS.map(d=>`<span>${d}</span>`).join("")}</div><div class="month-days">${cells}</div></article>`}
+    function renderCalendar(){const {start}=windowRange(),from=dateFromKey(start),months=[];for(let offset=0;offset<2;offset+=1){const cursor=new Date(from.getFullYear(),from.getMonth()+offset,1);months.push([cursor.getFullYear(),cursor.getMonth()])}dom.calendarGrid.innerHTML=months.map(([y,m])=>monthMarkup(y,m)).join("");dom.calendarGrid.querySelectorAll("[data-date]").forEach(b=>b.addEventListener("click",()=>selectDate(b.dataset.date,b)))}
+    function selectDate(date,trigger){state.selectedDate=date;state.lastFocused=trigger||state.lastFocused;const events=activeEvents().filter(e=>eventOccursOn(e,date));dom.dayInspector.classList.add("is-visible");dom.dayInspector.innerHTML=`<b>${formatDate(date)} · ${events.length}개 일정</b><p>${events.length?"이벤트를 선택하면 보상과 공식 참여 정보를 확인할 수 있습니다.":"선택한 분류에 해당하는 일정이 없습니다."}</p>${events.length?`<div class="day-events">${events.map(e=>`<button type="button" data-event-id="${e.id}">${escapeHtml(e.title)}</button>`).join("")}</div>`:""}`;bindEventOpeners(dom.dayInspector);renderCalendar()}
+    function renderEventList(){const {start,end}=windowRange(),events=activeEvents().filter(e=>eventVisible(e,start,end));dom.eventCount.textContent=`${events.length}개의 일정`;dom.eventList.innerHTML=events.length?events.map(e=>`<button class="event-card" type="button" data-event-id="${e.id}" style="--event-color:${e.color}"><div><small>${e.label}</small><b>${escapeHtml(e.title)}</b></div><span aria-hidden="true">↗</span></button>`).join(""):'<p class="empty">선택한 분류의 일정이 없습니다.</p>';bindEventOpeners(dom.eventList)}
+    function attendanceMarkup(){const total=ATTENDANCE_REWARDS.reduce((s,[,,wp])=>s+wp,0);return `<h3 class="panel-subtitle">D.Va의 매일 접속해! · 회차별 보상</h3><div class="reward-summary"><div><small>누적 출석</small><b>총 21회차</b></div><div><small>기본 워치 포인트</small><b>${total.toLocaleString()} WP</b></div><div><small>PC방 출석</small><b>회차별 WP 추가</b></div></div><div class="attendance-list">${ATTENDANCE_REWARDS.map(([round,name,wp,type])=>`<article class="attendance-reward"><span class="reward-icon"><img class="${type==="skin"?"skin-face":""}" src="${ICONS[type]}" alt=""></span><div><small>${round}회차</small><b>${name}</b></div><em>${wp} WP · PC방 +${wp} WP</em></article>`).join("")}</div>`}
+    function pcMarkup(){return `<h3 class="panel-subtitle">주차별 PC방 혜택</h3><div class="pc-week-grid">${PC_WEEK_REWARDS.map(r=>`<article class="pc-week"><div class="pc-week-top"><img class="pc-week-image" src="${r.image}" alt="${r.skin} 공식 스킨 이미지"><div class="pc-week-copy"><small>${r.week} · ${r.range}</small><h4>스킨 - ${r.skin}</h4><p>넥슨 PC방 접속 후 누적 플레이 시간 보상을 받으세요.</p></div></div><div class="pc-reward-lines"><div><b>접속</b>스킨 1개</div><div><b>1시간</b>특급 상자 ${r.epic}개</div><div><b>2시간</b>전설 상자 ${r.legendary}개</div><div><b>3시간</b>프리즘 ${r.prism}개</div></div></article>`).join("")}</div><div class="generic-benefits" style="margin-top:12px"><div class="generic-benefit" style="--event-color:#20a179"><b>게토 PC방</b><span>매주 무료 이용 2시간 지원</span></div><div class="generic-benefit" style="--event-color:#20a179"><b>3주차 한정</b><span>각 요일 120분 달성 시 넥슨캐시 추첨 자동 응모</span></div></div>`}
+    function genericMarkup(e){return `<h3 class="panel-subtitle">참여 정보</h3><div class="generic-benefits">${(e.benefits||[]).map(([l,v])=>`<div class="generic-benefit" style="--event-color:${e.color}"><b>${escapeHtml(l)}</b><span>${escapeHtml(v)}</span></div>`).join("")}</div>`}
+    function openEvent(e,trigger){if(!e)return;state.lastFocused=trigger||state.lastFocused;dom.panelLabel.textContent=`${e.label.toUpperCase()} · EVENT`;dom.panelTitle.textContent=e.title;const period=rangesOf(e).map(([s,x])=>`${formatShort(s)}–${formatShort(x)}`).join(" / ");dom.panelContent.innerHTML=`<p class="panel-lede">${escapeHtml(e.summary)}</p><div class="panel-facts"><div><small>진행 기간</small><b>${period}</b></div><div><small>공식 출처</small><b>${escapeHtml(e.source)}</b></div></div><a class="panel-link" href="${e.link}" target="_blank" rel="noopener noreferrer">공식 이벤트 바로가기</a>${e.detail==="attendance"?attendanceMarkup():e.detail==="pc"?pcMarkup():genericMarkup(e)}`;dom.scrim.classList.add("is-open");dom.panel.classList.add("is-open");dom.scrim.setAttribute("aria-hidden","false");dom.panel.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";dom.panelClose.focus()}
+    function closePanel(){dom.scrim.classList.remove("is-open");dom.panel.classList.remove("is-open");dom.scrim.setAttribute("aria-hidden","true");dom.panel.setAttribute("aria-hidden","true");document.body.style.overflow="";state.lastFocused?.focus()}
+    function renderHeader(){const {today,start,end}=windowRange(),todayEvents=EVENTS.filter(e=>eventOccursOn(e,today)),live=EVENTS.filter(e=>eventVisible(e,today,today));dom.todayLabel.textContent=formatDate(today);dom.todayCount.textContent=todayEvents.length?`${todayEvents.length}개 이벤트 진행`:"등록된 이벤트 없음";dom.periodMeta.textContent=`${formatShort(start)} – ${formatShort(end)} · 63일 범위`;dom.liveMeta.textContent=`진행 중 ${live.length}개`;dom.timelinePeriod.textContent=`${formatDate(start)}부터 ${formatDate(end)}까지 · 오늘은 강조 표시됩니다.`}
+    function rewardTile(icon,title,copy){return `<div class="panel-reward"><span><img src="${icon}" alt=""></span><b>${title}</b><small>${copy}</small></div>`}
+    function predictionMarkup(){return `<h3 class="panel-subtitle">적중 보상</h3><div class="detail-reward-grid">${rewardTile(ICONS.loot,"1위 팀 적중","전리품 상자")}${rewardTile(ICONS.epic,"진출팀 적중","특급 전리품 상자")}${rewardTile(ICONS.legendary,"모든 순위 적중","전설·이스포츠 전리품 상자")}${rewardTile(ICONS.spray,"전체 그룹 제출","스프레이 · 영화관 단짝")}</div><div class="generic-benefits" style="margin-top:12px"><div class="generic-benefit" style="--event-color:#9c72df"><b>국가대표 유니폼</b><span>모든 순위 적중자 중 추첨으로 지급</span></div><div class="generic-benefit" style="--event-color:#9c72df"><b>수령 유의</b><span>공식 화면의 보상 받기 버튼을 눌러야 수령됩니다.</span></div></div>`}
+    function storyMarkup(){return `<h3 class="panel-subtitle">선정 및 선물</h3><div class="detail-reward-grid story-rewards"><div class="panel-reward text-only"><b>추억왕상 · 1명</b><small>넥슨캐시 100,000원</small></div><div class="panel-reward text-only"><b>열혈 오버워치상 · 5명</b><small>넥슨캐시 50,000원</small></div></div><div class="generic-benefits" style="margin-top:12px"><div class="generic-benefit" style="--event-color:#f06414"><b>참여 조건</b><span>계정 연동을 완료한 넥슨 계정으로 1회 제출</span></div><div class="generic-benefit" style="--event-color:#f06414"><b>결과 발표</b><span>9월 8일 공식 홈페이지에서 안내 예정</span></div></div>`}
+    function overwatchDayMarkup(){return `<h3 class="panel-subtitle">현장 참여 정보</h3><div class="detail-reward-grid"><div class="panel-reward text-only"><b>사전 등록</b><small>넥슨캐시 10,000원 · 포스터</small></div><div class="panel-reward text-only"><b>현장 미션</b><small>스탬프 미션 달성 후 특별 보상</small></div></div><div class="generic-benefits" style="margin-top:12px"><div class="generic-benefit" style="--event-color:#f06414"><b>8월 22일</b><span>개발자 Talk · 크리에이터 스페셜 매치 · 코스프레 콘테스트</span></div><div class="generic-benefit" style="--event-color:#f06414"><b>8월 23일</b><span>라이브 드로잉 · 성우 팬밋업 · OWWC 국가대표 팬미팅</span></div></div>`}
+    function pcMarkup(){const faces=["./assets/skins/mauga-aloha-fordfe-face.png","./assets/skins/lucio-urban-hopper-face.png","./assets/skins/venture-voidwalker-white-face.png"];return `<h3 class="panel-subtitle">주차별 PC방 혜택</h3><div class="pc-week-grid">${PC_WEEK_REWARDS.map((r,index)=>`<article class="pc-week"><div class="pc-week-top"><img class="pc-week-image" src="${r.image}" alt="${r.skin} 공식 스킨 이미지"><div class="pc-week-copy"><small>${r.week} · ${r.range}</small><h4>스킨 - ${r.skin}</h4><p>넥슨 PC방 접속 후 누적 플레이 시간 보상을 받으세요.</p></div></div><div class="pc-reward-lines"><div><span class="pc-reward-icon"><img src="${faces[index]}" alt=""></span><b>접속</b>스킨 1개</div><div><span class="pc-reward-icon"><img src="${ICONS.epic}" alt=""></span><b>1시간</b>특급 상자 ${r.epic}개</div><div><span class="pc-reward-icon"><img src="${ICONS.legendary}" alt=""></span><b>2시간</b>전설 상자 ${r.legendary}개</div><div><span class="pc-reward-icon"><img src="${ICONS.prism}" alt=""></span><b>3시간</b>프리즘 ${r.prism}개</div></div></article>`).join("")}</div><div class="generic-benefits" style="margin-top:12px"><div class="generic-benefit" style="--event-color:#20a179"><b>게토 PC방</b><span>매주 무료 이용 2시간 지원</span></div><div class="generic-benefit" style="--event-color:#20a179"><b>3주차 한정</b><span>각 요일 120분 달성 시 넥슨캐시 추첨 자동 응모</span></div></div>`}
+    function genericMarkup(e){if(e.detail==="prediction")return predictionMarkup();if(e.detail==="story")return storyMarkup();if(e.detail==="overwatchDay")return overwatchDayMarkup();return `<h3 class="panel-subtitle">참여 정보</h3><div class="generic-benefits">${(e.benefits||[]).map(([l,v])=>`<div class="generic-benefit" style="--event-color:${e.color}"><b>${escapeHtml(l)}</b><span>${escapeHtml(v)}</span></div>`).join("")}</div>`}
+    EVENTS.forEach(event=>{event.baseType=event.type});
+    function projectFilter(){EVENTS.forEach(event=>{event.type=state.filter==="all"?event.baseType:(event.tags||[event.baseType]).includes(state.filter)?state.filter:event.baseType})}
+    function tagMarkup(event,className="event-tag"){return (event.tags||[event.baseType]).map(tag=>`<span class="${className}" style="--tag-color:${TAG_META[tag].color}">${TAG_META[tag].label}</span>`).join("")}
+    function renderFilters(){dom.filters.innerHTML=FILTERS.map(filter=>`<button class="filter${filter.id===state.filter?" is-active":""}" data-filter="${filter.id}" type="button" style="--tag-color:${filter.color}"><span class="tag-hash">#</span>${filter.label}</button>`).join("");dom.filters.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{state.filter=button.dataset.filter;projectFilter();renderAll()}))}
+    function renderEventList(){const {start,end}=windowRange(),events=activeEvents().filter(event=>eventVisible(event,start,end));dom.eventCount.textContent=`${events.length}개의 일정`;dom.eventList.innerHTML=events.length?events.map(event=>`<button class="event-card" type="button" data-event-id="${event.id}" style="--event-color:${event.color}"><div><small class="event-tags">${tagMarkup(event)}</small><b>${escapeHtml(event.title)}</b></div><span aria-hidden="true">↗</span></button>`).join(""):'<p class="empty">선택한 분류의 일정이 없습니다.</p>';bindEventOpeners(dom.eventList)}
+    function streamMarkup(event){if(!event.streamLinks?.length)return "";return `<section class="stream-section"><h3>Drops 시청 채널</h3><p>${escapeHtml(event.streamNote||"계정 연동 후 공식 중계 채널에서 시청하세요.")}</p><div class="stream-actions">${event.streamLinks.map(link=>`<a class="${link.kind||""}" href="${link.href}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)}</a>`).join("")}</div></section>`}
+    function openEvent(event,trigger){if(!event)return;state.lastFocused=trigger||state.lastFocused;dom.panelLabel.textContent="EVENT DETAILS";dom.panelTitle.textContent=event.title;const period=rangesOf(event).map(([start,end])=>`${formatShort(start)}–${formatShort(end)}`).join(" / ");dom.panelContent.innerHTML=`<div class="panel-tags">${tagMarkup(event,"panel-tag")}</div><p class="panel-lede">${escapeHtml(event.summary)}</p><div class="panel-facts"><div><small>진행 기간</small><b>${period}</b></div><div><small>공식 출처</small><b>${escapeHtml(event.source)}</b></div></div><a class="panel-link" href="${event.link}" target="_blank" rel="noopener noreferrer">공식 이벤트 바로가기</a>${streamMarkup(event)}${event.detail==="attendance"?attendanceMarkup():event.detail==="pc"?pcMarkup():genericMarkup(event)}`;dom.scrim.classList.add("is-open");dom.panel.classList.add("is-open");dom.scrim.setAttribute("aria-hidden","false");dom.panel.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";dom.panelClose.focus()}
+    function goToday(){const today=localTodayKey();document.querySelector("#timeline").scrollIntoView({behavior:"smooth",block:"start"});selectDate(today,dom.goToday)}function renderAll(){document.querySelector(".brand").removeAttribute("href");document.querySelector(".brand").removeAttribute("target");document.querySelector(".brand").removeAttribute("rel");renderHeader();renderFilters();dom.timelineBoard.innerHTML=renderTimeline();bindEventOpeners(dom.timelineBoard);renderCalendar();renderEventList();if(state.selectedDate)selectDate(state.selectedDate)}dom.goToday.addEventListener("click",goToday);dom.panelClose.addEventListener("click",closePanel);dom.scrim.addEventListener("click",closePanel);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dom.panel.classList.contains("is-open"))closePanel()});projectFilter();renderAll();
+  </script>
 </body>
 </html>
