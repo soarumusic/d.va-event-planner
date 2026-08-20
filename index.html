@@ -2190,6 +2190,234 @@
       }
     </style>
 
+    <style id="final-layout-refinement">
+      /* Keep the calendar beside the timeline and put the event index directly below it. */
+      @media (min-width: 1001px) {
+        main {
+          display: grid;
+          grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+          column-gap: 20px;
+          align-items: start;
+        }
+        .schedule-layout {
+          display: contents;
+        }
+        .schedule-layout > section {
+          display: block;
+          grid-row: auto;
+        }
+        #timeline {
+          grid-column: 1;
+        }
+        #calendar {
+          grid-column: 2;
+        }
+        #events {
+          grid-column: 1;
+          margin-top: 34px;
+        }
+        .notice {
+          grid-column: 1 / -1;
+        }
+      }
+      .calendar-section .section-heading,
+      .calendar-filter-spacer {
+        display: none;
+      }
+      .schedule-layout .calendar-section {
+        margin-top: 0;
+      }
+      .month-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .month-nav button {
+        width: 28px;
+        height: 28px;
+        border: 1px solid #d7dee5;
+        background: #fff;
+        color: #526575;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .month-nav button:hover {
+        border-color: var(--orange);
+        color: var(--orange);
+      }
+
+      /* Date labels are compact cards; the selected cursor begins below them, creating a hammer shape. */
+      .timeline-day b {
+        min-width: 34px;
+        padding: 5px 6px;
+        border: 1px solid #d7dee5;
+        background: #fff;
+        color: #596a78;
+        box-shadow: 0 1px 2px rgba(30, 45, 58, 0.08);
+      }
+      .timeline-day b:empty {
+        display: none;
+      }
+      .timeline-day.is-today b {
+        border-color: var(--orange);
+        background: var(--orange);
+        color: #fff;
+      }
+      .timeline-focus-guide {
+        top: 43px;
+        bottom: 24px;
+        width: 2px;
+        background: var(--orange);
+        box-shadow: none;
+      }
+      .timeline-focus-guide::before {
+        content: "";
+        position: absolute;
+        top: -9px;
+        left: -4px;
+        width: 10px;
+        height: 9px;
+        background: var(--orange);
+      }
+      /* Five-day labels stay plain; only the actively selected date receives the orange card. */
+      .timeline-day b {
+        min-width: 0;
+        padding: 4px 5px;
+        border: 0;
+        background: transparent;
+        color: #667786;
+        box-shadow: none;
+      }
+      .timeline-day.is-transient:not(.is-today) b,
+      .timeline-day.is-selected:not(.is-today) b {
+        padding: 4px 6px;
+        border: 1px solid var(--orange);
+        background: #fff4ec;
+        color: var(--orange);
+        box-shadow: none;
+      }
+      .timeline-day.is-today b {
+        border: 1px solid var(--orange);
+        background: var(--orange);
+        color: #fff;
+      }
+      .timeline-focus-guide {
+        top: 48px;
+      }
+      .timeline-focus-guide::before {
+        display: none;
+      }
+      #timelinePeriod {
+        display: none;
+      }
+      .hero-meta {
+        display: none;
+      }
+      .site-nav a:not(:last-child) {
+        display: none;
+      }
+      @media (min-width: 1001px) {
+        .calendar-section {
+          padding-top: 134px;
+        }
+        #events {
+          grid-column: 1 / -1;
+        }
+        .event-list {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 1000px) {
+        .calendar-section {
+          padding-top: 0;
+        }
+        .event-list {
+          grid-template-columns: 1fr;
+        }
+      }
+      .sheet-rewards .generic-benefits + .panel-link {
+        display: flex;
+        width: fit-content;
+        margin: 18px 0 4px;
+      }
+      .timeline-day.is-transient:not(.is-today) b,
+      .timeline-day.is-selected:not(.is-today) b {
+        border-color: var(--orange);
+        background: #fff7f1;
+        color: var(--orange);
+      }
+      .timeline-day.is-transient:not(.is-today) b {
+        box-shadow: 0 1px 2px rgba(240, 100, 20, 0.14);
+      }
+
+      /* Keep Drops channel buttons legible and branded. */
+      .stream-actions a {
+        border: 0;
+        border-radius: 6px;
+        color: #fff;
+        box-shadow: 0 3px 8px rgba(20, 30, 40, 0.14);
+        transition:
+          transform 0.15s ease,
+          filter 0.15s ease;
+      }
+      .stream-actions a:hover {
+        color: #fff;
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+      .stream-actions a.twitch,
+      .stream-actions a.drops {
+        background: #9146ff;
+      }
+      .stream-actions a.youtube {
+        background: #ff3030;
+      }
+
+      .pc-reward-lines div,
+      .pc-reward-lines b {
+        color: #253746;
+      }
+      .pc-week-image-link {
+        display: block;
+        cursor: zoom-in;
+      }
+      .pc-week-image-link:hover img {
+        transform: scale(1.035);
+      }
+
+      /* Every side sheet follows content → rewards → optional notes. */
+      .sheet-section {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid #e1e7ec;
+      }
+      .sheet-section:first-child {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+      }
+      .sheet-section > .sheet-heading {
+        margin: 0 0 12px;
+        color: #1d2c38;
+        font-size: 15px;
+        font-weight: 850;
+      }
+      .sheet-section .panel-subtitle {
+        margin-top: 0;
+      }
+      @media (max-width: 1000px) {
+        main {
+          display: block;
+        }
+        .schedule-layout {
+          display: block;
+        }
+        #events {
+          margin-top: 42px;
+        }
+      }
+    </style>
     <style id="timeline-direction-fix">
       /*
         공식 이벤트 타임라인:
@@ -2277,6 +2505,101 @@
         .timeline-moving-layer {
           transition: none;
         }
+      }
+    </style>
+    <style id="final-cursor-overrides">
+      .timeline-focus-guide {
+        top: 43px;
+        bottom: 24px;
+        width: 2px;
+        background: var(--orange);
+        box-shadow: none;
+      }
+      .timeline-focus-guide::before {
+        content: "";
+        position: absolute;
+        top: -9px;
+        left: -4px;
+        width: 10px;
+        height: 9px;
+        background: var(--orange);
+      }
+    </style>
+    <style id="latest-visual-overrides">
+      .timeline-day b {
+        min-width: 0;
+        padding: 4px 5px;
+        border: 0;
+        background: transparent;
+        color: #667786;
+        box-shadow: none;
+      }
+      .timeline-day b:empty {
+        display: none;
+      }
+      .timeline-day.is-transient:not(.is-today) b,
+      .timeline-day.is-selected:not(.is-today) b {
+        padding: 4px 6px;
+        border: 1px solid var(--orange);
+        background: #fff4ec;
+        color: var(--orange);
+        box-shadow: none;
+      }
+      .timeline-day.is-today b {
+        border: 1px solid var(--orange);
+        background: var(--orange);
+        color: #fff;
+      }
+      .timeline-focus-guide {
+        top: 48px;
+        bottom: 24px;
+        box-shadow: none;
+      }
+      .timeline-focus-guide::before {
+        display: none;
+      }
+      #timelinePeriod {
+        display: none;
+      }
+      .site-nav a:not(:last-child) {
+        display: none;
+      }
+      @media (min-width: 1001px) {
+        .calendar-section {
+          padding-top: 112px;
+        }
+        .event-list {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 1000px) {
+        .calendar-section {
+          padding-top: 0;
+        }
+        .event-list {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <style id="layout-polish-final">
+      .hero-meta {
+        display: none;
+      }
+      @media (min-width: 1001px) {
+        .calendar-section {
+          padding-top: 134px;
+        }
+        #events {
+          grid-column: 1 / -1;
+        }
+        .event-list {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .sheet-rewards .generic-benefits + .panel-link {
+        display: flex;
+        width: fit-content;
+        margin: 18px 0 4px;
       }
     </style>
   </head>
@@ -2791,6 +3114,7 @@
         state = {
           filter: "all",
           selectedDate: null,
+          calendarMonth: null,
           lastFocused: null,
         };
       const TAG_META = {
@@ -3235,15 +3559,16 @@
         const name = new Intl.DateTimeFormat("ko-KR", { month: "long" }).format(
           first,
         );
-        return `<article class="month"><header class="month-header"><h3>${y}년 ${name}</h3><span>${count} DAYS</span></header><div class="weekday-row">${DAYS.map((d) => `<span>${d}</span>`).join("")}</div><div class="month-days">${cells}</div></article>`;
+        return `<article class="month"><header class="month-header"><div class="month-nav"><button type="button" data-calendar-shift="-1" aria-label="이전 달">‹</button><h3>${y}년 ${name}</h3><button type="button" data-calendar-shift="1" aria-label="다음 달">›</button></div><span>${count} DAYS</span></header><div class="weekday-row">${DAYS.map((d) => `<span>${d}</span>`).join("")}</div><div class="month-days">${cells}</div></article>`;
       }
       function renderCalendar() {
         const today = dateFromKey(localTodayKey());
+        const month =
+          state.calendarMonth ||
+          `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
+        const [year, monthNumber] = month.split("-").map(Number);
 
-        dom.calendarGrid.innerHTML = monthMarkup(
-          today.getFullYear(),
-          today.getMonth(),
-        );
+        dom.calendarGrid.innerHTML = monthMarkup(year, monthNumber - 1);
 
         dom.calendarGrid
           .querySelectorAll("[data-date]")
@@ -3252,9 +3577,23 @@
               selectDate(button.dataset.date, button),
             ),
           );
+        dom.calendarGrid
+          .querySelectorAll("[data-calendar-shift]")
+          .forEach((button) =>
+            button.addEventListener("click", () => {
+              const next = new Date(
+                year,
+                monthNumber - 1 + Number(button.dataset.calendarShift),
+                1,
+              );
+              state.calendarMonth = `${next.getFullYear()}-${pad(next.getMonth() + 1)}`;
+              renderCalendar();
+            }),
+          );
       }
       function selectDate(date, trigger) {
         state.selectedDate = date;
+        state.calendarMonth = date.slice(0, 7);
         state.lastFocused = trigger || state.lastFocused;
 
         const events = activeEvents().filter((event) =>
@@ -3376,7 +3715,7 @@
           "./assets/skins/lucio-urban-hopper-face.png",
           "./assets/skins/venture-voidwalker-white-face.png",
         ];
-        return `<h3 class="panel-subtitle">주차별 PC방 혜택</h3><div class="pc-week-grid">${PC_WEEK_REWARDS.map((r, index) => `<article class="pc-week"><div class="pc-week-top"><img class="pc-week-image" src="${r.image}" alt="${r.skin} 공식 스킨 이미지"><div class="pc-week-copy"><small>${r.week} · ${r.range}</small><h4>스킨 - ${r.skin}</h4><p>넥슨 PC방 접속 후 누적 플레이 시간 보상을 받으세요.</p></div></div><div class="pc-reward-lines"><div><span class="pc-reward-icon"><img src="${faces[index]}" alt=""></span><b>접속</b>스킨 1개</div><div><span class="pc-reward-icon"><img src="${ICONS.epic}" alt=""></span><b>1시간</b>특급 상자 ${r.epic}개</div><div><span class="pc-reward-icon"><img src="${ICONS.legendary}" alt=""></span><b>2시간</b>전설 상자 ${r.legendary}개</div><div><span class="pc-reward-icon"><img src="${ICONS.prism}" alt=""></span><b>3시간</b>프리즘 ${r.prism}개</div></div></article>`).join("")}</div><div class="generic-benefits" style="margin-top:12px"><div class="generic-benefit" style="--event-color:#20a179"><b>게토 PC방</b><span>매주 무료 이용 2시간 지원</span></div><div class="generic-benefit" style="--event-color:#20a179"><b>3주차 한정</b><span>각 요일 120분 달성 시 넥슨캐시 추첨 자동 응모</span></div></div>`;
+        return `<h3 class="panel-subtitle">주차별 PC방 혜택</h3><div class="pc-week-grid">${PC_WEEK_REWARDS.map((r, index) => `<article class="pc-week"><div class="pc-week-top"><a class="pc-week-image-link" href="${r.image}" target="_blank" rel="noopener noreferrer" aria-label="${r.skin} 이미지 크게 보기"><img class="pc-week-image" src="${r.image}" alt="${r.skin} 공식 스킨 이미지"></a><div class="pc-week-copy"><small>${r.week} · ${r.range}</small><h4>스킨 - ${r.skin}</h4><p>넥슨 PC방 접속 후 누적 플레이 시간 보상을 받으세요.</p></div></div><div class="pc-reward-lines"><div><span class="pc-reward-icon"><img src="${faces[index]}" alt=""></span><b>접속</b>스킨 1개</div><div><span class="pc-reward-icon"><img src="${ICONS.epic}" alt=""></span><b>1시간</b>특급 상자 ${r.epic}개</div><div><span class="pc-reward-icon"><img src="${ICONS.legendary}" alt=""></span><b>2시간</b>전설 상자 ${r.legendary}개</div><div><span class="pc-reward-icon"><img src="${ICONS.prism}" alt=""></span><b>3시간</b>프리즘 ${r.prism}개</div></div></article>`).join("")}</div><div class="generic-benefits" style="margin-top:12px"><div class="generic-benefit" style="--event-color:#20a179"><b>게토 PC방</b><span>매주 무료 이용 2시간 지원</span></div><div class="generic-benefit" style="--event-color:#20a179"><b>3주차 한정</b><span>각 요일 120분 달성 시 넥슨캐시 추첨 자동 응모</span></div></div><a class="panel-link" href="https://playgeto.com/landing/pcbang_find_coupon.html" target="_blank" rel="noopener noreferrer">내 주변 게토 PC방 찾기</a>`;
       }
       function genericMarkup(e) {
         if (e.detail === "prediction") return predictionMarkup();
@@ -3446,7 +3785,18 @@
         const period = rangesOf(event)
           .map(([start, end]) => `${formatShort(start)}–${formatShort(end)}`)
           .join(" / ");
-        dom.panelContent.innerHTML = `<div class="panel-tags">${tagMarkup(event, "panel-tag")}</div><p class="panel-lede">${escapeHtml(event.summary)}</p><div class="panel-facts"><div><small>진행 기간</small><b>${period}</b></div><div><small>공식 출처</small><b>${escapeHtml(event.source)}</b></div></div><a class="panel-link" href="${event.link}" target="_blank" rel="noopener noreferrer">공식 이벤트 바로가기</a>${streamMarkup(event)}${event.detail === "attendance" ? attendanceMarkup() : event.detail === "pc" ? pcMarkup() : genericMarkup(event)}`;
+        const detail =
+          event.detail === "attendance"
+            ? attendanceMarkup()
+            : event.detail === "pc"
+              ? pcMarkup()
+              : genericMarkup(event);
+        const note = event.streamLinks?.length
+          ? `<section class="sheet-section sheet-notice"><h3 class="sheet-heading">유의 사항</h3><p class="panel-lede">방송 채널에서 Drops를 받으려면 Battle.net 계정 연동과 해당 캠페인의 보상 조건 확인이 필요합니다.</p></section>`
+          : event.detail === "pc"
+            ? `<section class="sheet-section sheet-notice"><h3 class="sheet-heading">유의 사항</h3><p class="panel-lede">주차별 누적 시간은 넥슨 PC방에서 플레이한 시간만 인정됩니다.</p></section>`
+            : "";
+        dom.panelContent.innerHTML = `<div class="panel-tags">${tagMarkup(event, "panel-tag")}</div><section class="sheet-section sheet-content"><h3 class="sheet-heading">이벤트 내용</h3><p class="panel-lede">${escapeHtml(event.summary)}</p><div class="panel-facts"><div><small>진행 기간</small><b>${period}</b></div><div><small>공식 출처</small><b>${escapeHtml(event.source)}</b></div></div><a class="panel-link" href="${event.link}" target="_blank" rel="noopener noreferrer">공식 이벤트 바로가기</a>${streamMarkup(event)}</section><section class="sheet-section sheet-rewards"><h3 class="sheet-heading">보상</h3>${detail}</section>${note}`;
         dom.scrim.classList.add("is-open");
         dom.panel.classList.add("is-open");
         dom.scrim.setAttribute("aria-hidden", "false");
