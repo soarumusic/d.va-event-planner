@@ -1636,6 +1636,32 @@
       .story-rewards {
         grid-template-columns: 1fr;
       }
+      .event-detail-visual,
+      .reward-visual {
+        margin: 0 0 12px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+      .event-detail-visual img,
+      .reward-visual img {
+        display: block;
+        width: 100%;
+        max-height: 240px;
+        object-fit: cover;
+      }
+      .reward-visuals {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .reward-visual figcaption {
+        padding: 7px 9px;
+        color: #536473;
+        font-size: 10px;
+        line-height: 1.35;
+      }
       @media (max-width: 640px) {
         .detail-reward-grid {
           grid-template-columns: 1fr 1fr;
@@ -2816,11 +2842,21 @@
         worldCup:
           "https://overwatch.blizzard.com/ko-kr/news/24246204/2026-%EC%98%A4%EB%B2%84%EC%9B%8C%EC%B9%98-%EC%9B%94%EB%93%9C%EC%BB%B5/",
         drops: "https://overwatch.blizzard.com/ko-kr/twitch-drops/",
-        esports: "https://esports.overwatch.com/ko-kr/",
+        esports: "https://esports.overwatch.com/en-us/",
+        esportsSchedule: "https://esports.overwatch.com/en-us/schedule",
+        esportsRewards: "https://esports.overwatch.com/en-us/rewards",
+        groupDrops:
+          "https://esports.overwatch.com/en-us/news/owwc-group-stage-viewers-guide",
+        callingAllHeroes:
+          "https://esports.overwatch.com/en-us/news/calling-all-heroes-returns-in-2026",
+        season4:
+          "https://overwatch.blizzard.com/ko-kr/news/24295381/reign-of-talon-season-4-heroes-of-busan-brings-out-the-best/",
+        operaGX: "https://press.opera.com/2026/08/20/opera-gx-overwatch/",
+        apology:
+          "https://overwatch.nexon.com/news/event/812/d-va%EC%9D%98-%EB%AF%B8%EC%95%88%ED%95%9C-%EB%A7%88%EC%9D%8C-%EC%82%AC%EA%B3%BC%EC%9D%98-%EC%84%A0%EB%AC%BC%EC%9D%84-%EC%A0%84%ED%95%B4%EC%9A%94-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%95%88%EB%82%B4",
       };
-      /* Link audit: the former Blizzard Drops URL is retired, and the current e-sports home fails to load. */
+      /* Link audit: the former Blizzard Drops URL is retired. */
       SOURCES.drops = "https://www.twitch.tv/drops/campaigns";
-      SOURCES.esports = SOURCES.worldCup;
       SOURCES.prediction = "https://overwatch.nexon.com/news/event/802/";
       SOURCES.story = "https://overwatch.nexon.com/news/event/706/";
       const ICONS = {
@@ -2835,6 +2871,22 @@
         skin: "./assets/icons/dva-taegeukgi-face.png",
         card: "./assets/icons/reward-namecard-beast-sortie.png",
         prism: "./assets/icons/mythic-prism.png",
+        dvaApology: "./assets/icons/dva-apology-event.jpg",
+        mekaMania: "./assets/icons/meka-mania-group.png",
+        cheerRally: "./assets/icons/world-cup-cheer-rally.png",
+        operaPass: "./assets/icons/opera-gx-pass.jpg",
+        operaTheme: "./assets/icons/opera-gx-loot.jpg",
+        cahPachimonarchIcon: "./assets/icons/cah-pachimonarch-icon.png",
+        cahTierSkip: "./assets/icons/cah-tier-skip.avif",
+        cahCrownJewels: "./assets/icons/cah-crown-jewels-spray.png",
+        cahEsportsLoot: "./assets/icons/cah-esports-loot-box.png",
+        cahPachimonarchSpray: "./assets/icons/cah-pachimonarch-spray.png",
+        cahPurpleReign: "./assets/icons/cah-purple-reign-name-card.png",
+        cahSugarHop: "./assets/icons/cah-sugar-hop-spray.png",
+        cahBobaBuddy: "./assets/icons/cah-boba-buddy-icon.jpg",
+        groupDropsDays12: "./assets/icons/owwc-group-drops-days-1-2.jpg",
+        groupDropsDay3: "./assets/icons/owwc-group-drops-day-3.jpg",
+        groupDropsDay4: "./assets/icons/owwc-group-drops-day-4.jpg",
       };
       const ATTENDANCE_REWARDS = [
         [1, "스프레이 - 유나(D.Mon)", 10, "spray"],
@@ -2913,7 +2965,7 @@
           label: "게임·참여",
           color: "#f06414",
           start: "2026-08-12",
-          end: "2026-09-15",
+          end: "2026-09-22",
           summary:
             "매일 출석해 회차별 보상과 워치 포인트(WP)를 획득하고 D.Va의 교환소를 이용하세요.",
           source: "넥슨 오버워치 공식 공지",
@@ -2936,6 +2988,85 @@
             ["마감", "8월 25일"],
           ],
           link: SOURCES.events,
+        },
+        {
+          id: "dva-apology",
+          title: "D.Va의 미안한 마음, 사과의 선물을 전해요",
+          type: "game",
+          label: "게임·참여",
+          color: "#f06414",
+          start: "2026-08-26",
+          end: "2026-09-02",
+          summary:
+            "런칭 기념 이벤트 이용 불편에 대한 사과 보상을 이벤트 화면에서 직접 수령하세요.",
+          source: "넥슨 오버워치 공식 공지",
+          period: "2026. 8. 26. 09:00 – 9. 2. 09:00 (KST)",
+          visual: ICONS.dvaApology,
+          rewards: [
+            [ICONS.legendary, "전설 전리품 상자 ×1", "대상 계정에 지급"],
+            [
+              ICONS.dvaApology,
+              "스프레이 — 영화관 단짝(D.MON)",
+              "이미 보유했다면 전설 전리품 상자만 지급",
+            ],
+          ],
+          benefits: [
+            ["기간", "8/26 09:00–9/2 09:00"],
+            ["보상", "전설 전리품 상자 1개 · 스프레이 - 영화관 단짝(D.MON)"],
+            ["유의", "스프레이를 이미 보유했다면 전설 전리품 상자 1개만 지급"],
+          ],
+          link: SOURCES.apology,
+        },
+        {
+          id: "meka-mania",
+          title: "슈팅 스타: 마이 MEKA 마니아",
+          type: "game",
+          label: "게임·참여",
+          color: "#f06414",
+          start: "2026-08-12",
+          end: "2026-09-01",
+          summary:
+            "좋아하는 MEKA 조종사의 보상 패스를 완료하고 글로벌 인기 순위 투표에 참여하세요.",
+          source: "블리자드 오버워치 시즌 4",
+          period: "2026. 8. 12. – 9. 1. (공식 공지에 시각 미표기)",
+          visual: ICONS.mekaMania,
+          rewards: [
+            [
+              ICONS.mekaMania,
+              "MEKA 조종사 보상 패스",
+              "선택한 조종사 1명의 패스와 도전 과제 진행",
+            ],
+            [ICONS.loot, "전리품 상자", "각 조종사 패스의 공식 공개 보상 범주"],
+            [
+              ICONS.player,
+              "테마 꾸미기 아이템",
+              "각 조종사 패스의 공식 공개 보상 범주",
+            ],
+            [
+              ICONS.card,
+              "최다 득표 조종사 프로필 카드",
+              "투표 참여자 전원에게 지급 예정",
+            ],
+            [
+              ICONS.pass,
+              "보너스 6번째 패스",
+              "조종사 5명의 패스를 모두 완료하면 해제",
+            ],
+          ],
+          benefits: [
+            ["참여", "조종사 1명을 선택해 보상 패스와 도전 과제 진행"],
+            [
+              "공개 보상",
+              "테마 꾸미기 아이템·전리품 상자·우승 조종사 프로필 카드",
+            ],
+            [
+              "완주",
+              "조종사 5명의 패스를 모두 완료하면 보너스 6번째 패스 해제",
+            ],
+            ["투표", "참여자 전원에게 최다 득표 조종사 프로필 카드 지급 예정"],
+            ["공개 범위", "조종사별 개별 보상·수량표는 공식 공지에 미표기"],
+          ],
+          link: SOURCES.season4,
         },
         {
           id: "prediction",
@@ -2995,11 +3126,27 @@
           end: "2026-08-23",
           summary: "OWWC 그룹 스테이지 공식 방송 시청 보상입니다.",
           source: "오버워치 이스포츠",
-          benefits: [
-            ["참여", "공식 이스포츠 방송 시청"],
-            ["수령", "연결한 Twitch 인벤토리"],
+          period: "2026. 8. 20. – 23. (방송 시작·종료 시각 공식 가이드 미표기)",
+          rewardVisuals: [
+            [ICONS.groupDropsDays12, "8월 20–21일 · 공식 시간별 보상 아이콘"],
+            [ICONS.groupDropsDay3, "8월 22일 · 공식 시간별 보상 아이콘"],
+            [ICONS.groupDropsDay4, "8월 23일 · 공식 시간별 보상 아이콘"],
           ],
-          link: SOURCES.esports,
+          benefits: [
+            [
+              "8/20–21 · 누적 시청",
+              "1h 부산 낮 아이콘 · 2h 김밥 스프레이 · 3h BP 단계 건너뛰기 · 5h 부산 낮 이름 카드 · 8h/10h 이스포츠 상자",
+            ],
+            [
+              "8/22 · 누적 시청",
+              "1h 부산 노을 아이콘 · 1.5h BP 단계 건너뛰기 · 2h 이스포츠 상자 · 3h 부산 노을 이름 카드 · 4h 김밥 휴식 스프레이 · 5h 이스포츠 상자",
+            ],
+            [
+              "8/23 · 누적 시청",
+              "1h 부산 밤 아이콘 · 1.5h BP 단계 건너뛰기 · 2h 이스포츠 상자 · 2.5h 부산 밤 이름 카드 · 3h 학 장인 스프레이 · 4h 부산 소 무기 장식품 · 4.5h 부산 밤 스프레이 · 5h 이스포츠 상자",
+            ],
+          ],
+          link: SOURCES.groupDrops,
         },
         {
           id: "pcbang",
@@ -3021,21 +3168,232 @@
           detail: "pc",
         },
         {
-          id: "final-drops",
-          title: "OWWC 2026 파이널 Drops",
+          id: "calling-all-heroes",
+          title: "Calling All Heroes 2026 챔피언십 Drops",
           type: "drops",
           label: "드롭스",
           color: "#2b9ad8",
+          start: "2026-08-29",
+          end: "2026-09-06",
+          dateRanges: [
+            ["2026-08-29", "2026-08-30"],
+            ["2026-09-05", "2026-09-06"],
+          ],
+          summary:
+            "Calling All Heroes 챔피언십을 시청하고 두 주차에 걸쳐 총 10개의 보상을 받으세요.",
+          source: "오버워치 이스포츠 공식 보상",
+          period:
+            "1주차 2026. 8. 29.–30. / 2주차 9. 5.–6. (방송 시각 공식 미표기)",
+          rewards: [
+            [
+              ICONS.cahPachimonarchIcon,
+              "파치모나크 플레이어 아이콘",
+              "1주차 · 누적 1시간",
+            ],
+            [
+              ICONS.cahTierSkip,
+              "배틀 패스 단계 건너뛰기 ×1",
+              "1주차 · 누적 2시간",
+            ],
+            [ICONS.cahCrownJewels, "왕관 보석 스프레이", "1주차 · 누적 4시간"],
+            [
+              ICONS.cahEsportsLoot,
+              "이스포츠 전리품 상자 ×1",
+              "1주차 · 누적 6시간",
+            ],
+            [
+              ICONS.cahPachimonarchSpray,
+              "파치모나크 스프레이",
+              "2주차 · 누적 1시간",
+            ],
+            [
+              ICONS.cahTierSkip,
+              "배틀 패스 단계 건너뛰기 ×1",
+              "2주차 · 누적 2시간",
+            ],
+            [
+              ICONS.cahPurpleReign,
+              "Purple Reign 이름 카드",
+              "2주차 · 누적 3시간",
+            ],
+            [ICONS.cahSugarHop, "Sugar Hop 스프레이", "2주차 · 누적 4시간"],
+            [
+              ICONS.cahBobaBuddy,
+              "Boba Buddy 플레이어 아이콘",
+              "2주차 · 누적 5시간",
+            ],
+            [
+              ICONS.cahEsportsLoot,
+              "이스포츠 전리품 상자 ×1",
+              "2주차 · 누적 6시간",
+            ],
+          ],
+          benefits: [
+            [
+              "1주차 · 8/29–30",
+              "1시간 파치모나크 아이콘 · 2시간 BP 1단계 · 4시간 왕관 보석 스프레이 · 6시간 이스포츠 상자",
+            ],
+            [
+              "2주차 · 9/5–6",
+              "1시간 파치모나크 스프레이 · 2시간 BP 1단계 · 3시간 Purple Reign 이름 카드 · 4시간 Sugar Hop 스프레이 · 5시간 Boba Buddy 아이콘 · 6시간 이스포츠 상자",
+            ],
+            [
+              "수령",
+              "시청 플랫폼에서 보상을 수령하고 각 캠페인 종료 후 24시간 안에 확정",
+            ],
+            ["대상", "Battle.net·시청 플랫폼 연동 계정 (한국 포함 대상 지역)"],
+          ],
+          link: SOURCES.esportsRewards,
+        },
+        {
+          id: "world-cup-cheer-rally",
+          title: "월드컵 응원 대회",
+          type: "game",
+          label: "게임·참여",
+          color: "#9c72df",
+          start: "2026-09-02",
+          end: "2026-09-15",
+          summary:
+            "게임 내 도전 과제와 대상 OWWC 방송 시청으로 응원을 모아 선호 컨퍼런스를 지원하세요.",
+          source: "블리자드 오버워치 시즌 4",
+          period: "2026. 9. 2. – 15. (공식 공지에 시각 미표기)",
+          visual: ICONS.cheerRally,
+          rewards: [
+            [ICONS.cheerRally, "AMER 지역 스킨 2종", "벤처 · 일리아리"],
+            [ICONS.cheerRally, "EMEA 지역 스킨 2종", "프레야 · 해저드"],
+            [ICONS.cheerRally, "ASIA 지역 스킨 2종", "우양 · 주노"],
+            [ICONS.pass, "배틀 패스 경험치", "응원 대회 보상 트랙"],
+            [ICONS.loot, "전리품 상자", "응원 대회 보상 트랙"],
+            [
+              ICONS.cahEsportsLoot,
+              "이스포츠 전리품 상자",
+              "응원 대회 보상 트랙",
+            ],
+            [ICONS.player, "칭호", "응원 대회 보상 트랙"],
+            [
+              ICONS.charm,
+              "우승 컨퍼런스 테마 무기 장식품",
+              "이벤트 참여자 전원 지급",
+            ],
+          ],
+          benefits: [
+            ["선택", "AMER · EMEA · ASIA 중 1개 또는 여러 컨퍼런스 응원"],
+            [
+              "트랙 보상",
+              "배틀 패스 경험치 · 전리품 상자 · 이스포츠 상자 · 칭호",
+            ],
+            [
+              "지역 스킨",
+              "AMER: 벤처·일리아리 / EMEA: 프레야·해저드 / ASIA: 우양·주노",
+            ],
+            ["최종 보상", "우승 컨퍼런스 테마 무기 장식품 · 모든 참여자 지급"],
+          ],
+          link: SOURCES.season4,
+        },
+        {
+          id: "team-drive",
+          title: "팀 드라이브",
+          type: "game",
+          label: "게임·참여",
+          color: "#f06414",
+          start: "2026-09-05",
+          end: "2026-09-08",
+          summary:
+            "경쟁전에서 승리한 팀원과 자동으로 그룹을 유지하며 검투사 등급을 진행하는 한정 이벤트입니다.",
+          source: "블리자드 오버워치 시즌 4",
+          period: "2026. 9. 5. 03:00 – 9. 8. 03:00 (KST)",
+          rewards: [
+            [ICONS.credits, "경쟁전 점수", "그룹 검투사 등급 진행도 보상"],
+            [ICONS.card, "프로필 카드 테두리", "그룹 검투사 등급 진행도 보상"],
+            [
+              ICONS.player,
+              "순번 표시 동적 칭호",
+              "최후의 시련 완료 선착순 10,000명",
+            ],
+          ],
+          benefits: [
+            ["정확한 기간", "9/5 03:00–9/8 03:00 (한국 시간)"],
+            ["보상", "경쟁전 점수 · 프로필 카드 테두리"],
+            [
+              "도전",
+              "최후의 시련 완료 선착순 10,000명에게 순번 표시 동적 칭호",
+            ],
+            [
+              "공개 범위",
+              "경쟁전 점수·테두리의 세부 단계/수량은 공식 공지에 미표기",
+            ],
+          ],
+          link: SOURCES.season4,
+        },
+        {
+          id: "opera-gx-owwc",
+          title: "Overwatch × Opera GX 월드컵 패스",
+          type: "drops",
+          label: "협업 보상",
+          color: "#2b9ad8",
+          start: "2026-08-19",
+          end: "2026-10-01",
+          summary:
+            "Opera GX의 GX Rewards에서 Battle.net 계정을 인증해 월드컵 협업 보상을 수령하세요.",
+          source: "Opera GX × Blizzard 공식 협업",
+          period: "2026. 8. 19. – 10. 1. (공식 공지에 시각 미표기)",
+          visual: ICONS.operaPass,
+          rewards: [
+            [
+              ICONS.operaPass,
+              "GX Rewards 월드컵 패스",
+              "21일간 하루 1개 · 총 21개 보상",
+            ],
+            [
+              ICONS.operaPass,
+              "Vendetta 스킨",
+              "공식 GX Rewards 패스 화면에 공개된 보상",
+            ],
+            [
+              ICONS.operaTheme,
+              "Opera GX 월드컵 테마",
+              "스플래시 화면 · 사이드바 아이콘 · 사운드 · 시스템 아이콘",
+            ],
+            [
+              ICONS.cahEsportsLoot,
+              "이스포츠 전리품 상자 ×1",
+              "Opera GX를 기본 브라우저로 설정하면 지급",
+            ],
+          ],
+          benefits: [
+            [
+              "일일 보상",
+              "3주간 하루 1개씩 총 21개의 독점 스킨·아바타·이름 카드·스프레이",
+            ],
+            [
+              "추가 보상",
+              "Opera GX를 기본 브라우저로 설정하면 이스포츠 전리품 상자 1개",
+            ],
+            ["참여", "Opera GX → GX Rewards에서 Battle.net 계정 인증"],
+            [
+              "공개 범위",
+              "공식 기사는 21개 전체의 날짜별 개별 명칭을 표기하지 않음",
+            ],
+          ],
+          link: SOURCES.operaGX,
+        },
+        {
+          id: "owwc-finals",
+          title: "OWWC 2026 파이널",
+          type: "esports",
+          label: "이스포츠",
+          color: "#9c72df",
           start: "2026-09-12",
           end: "2026-09-13",
           summary:
-            "OWWC 파이널 공식 방송 시청으로 열 수 있는 Twitch Drops 기회입니다.",
-          source: "오버워치 이스포츠",
+            "오버워치 월드컵 상위 8개국이 블리즈컨에서 단판 토너먼트로 우승을 다툽니다.",
+          source: "오버워치 이스포츠 공식 일정",
           benefits: [
-            ["참여", "공식 파이널 방송 시청"],
-            ["수령", "Twitch Drops 인벤토리"],
+            ["일정", "9/12 8강 · 9/13 준결승·동메달전·결승"],
+            ["시청", "공식 Twitch·YouTube 중계"],
+            ["시청 보상", "공식 발표 전 · 세부 내용 추후 공지"],
           ],
-          link: SOURCES.esports,
+          link: SOURCES.esportsSchedule,
         },
         {
           id: "overwatch-day",
@@ -3146,6 +3504,8 @@
       Object.assign(eventById("login"), { tags: ["game"] });
       Object.assign(eventById("launch"), { tags: ["game"] });
       Object.assign(eventById("story"), { tags: ["game"] });
+      Object.assign(eventById("dva-apology"), { tags: ["game"] });
+      Object.assign(eventById("meka-mania"), { tags: ["game"] });
       Object.assign(eventById("prediction"), { tags: ["esports", "game"] });
       Object.assign(eventById("prediction-reward"), {
         tags: ["esports", "game"],
@@ -3186,7 +3546,7 @@
           "OWWC 그룹 스테이지 공식 시청 가이드에 명시된 Drops 대상 채널입니다.",
       });
       Object.assign(eventById("pcbang"), { tags: ["pcbang", "game"] });
-      Object.assign(eventById("final-drops"), {
+      Object.assign(eventById("calling-all-heroes"), {
         tags: ["drops", "esports"],
         streamLinks: [
           {
@@ -3201,7 +3561,31 @@
           },
         ],
         streamNote:
-          "OWWC 공식 중계 채널입니다. 파이널 Drops 세부 조건은 공식 공지에서 다시 확인하세요.",
+          "Battle.net과 시청 플랫폼을 연동한 뒤 주차별 시청 시간을 채우세요. 보상은 종료 후 24시간 안에 수령해야 합니다.",
+      });
+      Object.assign(eventById("world-cup-cheer-rally"), {
+        tags: ["game", "esports"],
+      });
+      Object.assign(eventById("team-drive"), { tags: ["game"] });
+      Object.assign(eventById("opera-gx-owwc"), {
+        tags: ["drops", "esports"],
+      });
+      Object.assign(eventById("owwc-finals"), {
+        tags: ["esports"],
+        streamLinks: [
+          {
+            label: "Twitch · ow_esports",
+            href: "https://www.twitch.tv/ow_esports",
+            kind: "twitch",
+          },
+          {
+            label: "YouTube · Overwatch Esports",
+            href: "https://www.youtube.com/c/ow_esports",
+            kind: "youtube",
+          },
+        ],
+        streamNote:
+          "공식 중계 채널입니다. 파이널 시청 보상은 아직 공식 발표되지 않았습니다.",
       });
       Object.assign(eventById("overwatch-day"), { tags: ["game"] });
       const dom = {
@@ -3698,7 +4082,7 @@
         updateTimelinePeriod();
       }
       function rewardTile(icon, title, copy) {
-        return `<div class="panel-reward"><span><img src="${icon}" alt=""></span><b>${title}</b><small>${copy}</small></div>`;
+        return `<div class="panel-reward"><span><img src="${icon}" alt="${escapeHtml(title)} 아이콘"></span><b>${escapeHtml(title)}</b><small>${escapeHtml(copy)}</small></div>`;
       }
       function predictionMarkup() {
         return `<h3 class="panel-subtitle">적중 보상</h3><div class="detail-reward-grid">${rewardTile(ICONS.loot, "1위 팀 적중", "전리품 상자")}${rewardTile(ICONS.epic, "진출팀 적중", "특급 전리품 상자")}${rewardTile(ICONS.legendary, "모든 순위 적중", "전설·이스포츠 전리품 상자")}${rewardTile(ICONS.spray, "전체 그룹 제출", "스프레이 · 영화관 단짝")}</div><div class="generic-benefits" style="margin-top:12px"><div class="generic-benefit" style="--event-color:#9c72df"><b>국가대표 유니폼</b><span>모든 순위 적중자 중 추첨으로 지급</span></div><div class="generic-benefit" style="--event-color:#9c72df"><b>수령 유의</b><span>공식 화면의 보상 받기 버튼을 눌러야 수령됩니다.</span></div></div>`;
@@ -3721,7 +4105,22 @@
         if (e.detail === "prediction") return predictionMarkup();
         if (e.detail === "story") return storyMarkup();
         if (e.detail === "overwatchDay") return overwatchDayMarkup();
-        return `<h3 class="panel-subtitle">참여 정보</h3><div class="generic-benefits">${(e.benefits || []).map(([l, v]) => `<div class="generic-benefit" style="--event-color:${e.color}"><b>${escapeHtml(l)}</b><span>${escapeHtml(v)}</span></div>`).join("")}</div>`;
+        const visual = e.visual
+          ? `<figure class="event-detail-visual"><img src="${e.visual}" alt="${escapeHtml(e.title)} 공식 안내 이미지"></figure>`
+          : "";
+        const rewardGrid = e.rewards?.length
+          ? `<div class="detail-reward-grid">${e.rewards.map(([icon, title, copy]) => rewardTile(icon, title, copy)).join("")}</div>`
+          : "";
+        const rewardVisuals = e.rewardVisuals?.length
+          ? `<div class="reward-visuals">${e.rewardVisuals.map(([src, caption]) => `<figure class="reward-visual"><img src="${src}" alt="${escapeHtml(caption)}"><figcaption>${escapeHtml(caption)}</figcaption></figure>`).join("")}</div>`
+          : "";
+        const benefits = (e.benefits || [])
+          .map(
+            ([label, value]) =>
+              `<div class="generic-benefit" style="--event-color:${e.color}"><b>${escapeHtml(label)}</b><span>${escapeHtml(value)}</span></div>`,
+          )
+          .join("");
+        return `${visual}${rewardGrid}${rewardVisuals}${benefits ? `<h3 class="panel-subtitle">참여 · 일정 · 수령</h3><div class="generic-benefits">${benefits}</div>` : ""}`;
       }
       EVENTS.forEach((event) => {
         event.baseType = event.type;
@@ -3782,9 +4181,11 @@
         state.lastFocused = trigger || state.lastFocused;
         dom.panelLabel.textContent = "EVENT DETAILS";
         dom.panelTitle.textContent = event.title;
-        const period = rangesOf(event)
-          .map(([start, end]) => `${formatShort(start)}–${formatShort(end)}`)
-          .join(" / ");
+        const period =
+          event.period ||
+          rangesOf(event)
+            .map(([start, end]) => `${formatShort(start)}–${formatShort(end)}`)
+            .join(" / ");
         const detail =
           event.detail === "attendance"
             ? attendanceMarkup()
